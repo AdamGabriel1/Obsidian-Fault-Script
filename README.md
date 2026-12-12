@@ -17,7 +17,7 @@
   [**Official Site**](https://samwns.github.io/Obsidian-Fault-Script/docs/)
   · [**Documentation**](https://samwns.github.io/Obsidian-Fault-Script/docs/ref/index.html)
   · [**Downloads**](https://github.com/Samwns/Obsidian-Fault-Script/releases/latest)
-  · [**Community libraries**](https://adamgabriel1.github.io/ofs-libs/catalogo/)
+  · [**Community libraries - OFS Libs (byAdam_gabriel)**](https://adamgabriel1.github.io/ofs-libs/catalogo/)
   · [**Benchmark**](https://samwns.github.io/Obsidian-Fault-Script/docs/benchmark.html)
   · [**Trademark Policy**](TRADEMARK.md)
   · [**Sponsor / Apoiar**](https://ko-fi.com/samwns)
