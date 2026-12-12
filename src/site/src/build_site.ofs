@@ -69,6 +69,7 @@ core main() {
     write_file("src/site/public/assets/book.css", read_file("src/site/book/book.css"));
     write_file("src/site/public/assets/book.js", read_file("src/site/book/book.js"));
     write_file("src/site/public/assets/benchmark.json", read_file("bench/results.json"));
+    system("cp -r docs/assets/oal src/site/public/assets/");
 
     write_pages("docs/");
     write_english_pages("docs/");

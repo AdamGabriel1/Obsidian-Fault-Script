@@ -486,3 +486,41 @@ Un SVG simple de icono (dibujo monocromo con `path`, `rect`, `circle`, `ellipse`
 - Gestos: solo toque, arrastrar (desplazamiento) y mantener pulsado (`long=`); sin `swipe`/`pinch`. Sin `intent` ni `storage` declarativos (usa `android.start_intent` y las rutas de `android.ofs`).
 - Capas: contenido (se desplaza), barra, flotante y `canvas full`; un `canvas full` por pantalla.
 - Render por software: las pantallas con muchas imágenes grandes son más lentas la primera vez (decodificación PNG en OFS).
+
+## Pantallas de ejemplo
+
+Ejecuta los ejemplos en una sesión gráfica desde la raíz del repositorio. Cada archivo `.oal` describe la pantalla y carga la lógica del archivo `.ofs` contiguo con `use`.
+
+### Vitrina con animaciones
+
+La pantalla `vitrine` utiliza `grid ... from dados.itens` para crear las tarjetas y `enter` para animar su aparición. Abre el menú superior para ir a la pantalla `lista` o pulsa **Opções** para abrir el panel inferior.
+
+[animacao.oal](https://github.com/Samwns/Obsidian-Fault-Script/blob/main/ofs/examples/oal/animacao.oal) · [animacao.ofs](https://github.com/Samwns/Obsidian-Fault-Script/blob/main/ofs/examples/oal/animacao.ofs)
+
+```sh
+ofs run ofs/examples/oal/animacao.oal
+```
+
+![Vitrina tras la animación de entrada con una cuadrícula de juegos en dos columnas](../assets/oal/animacao.png)
+
+### Editor de traducciones de escritorio
+
+Selecciona una fila en la `table` para cargar su traducción en el `editor`. Cambia el tamaño de la ventana para alternar entre `compact`, `medium` y `expanded`. En la captura, el diseño expandido muestra la tabla y el editor lado a lado.
+
+[tbx_demo.oal](https://github.com/Samwns/Obsidian-Fault-Script/blob/main/ofs/examples/oal/tbx_demo.oal) · [tbx_demo.ofs](https://github.com/Samwns/Obsidian-Fault-Script/blob/main/ofs/examples/oal/tbx_demo.ofs)
+
+```sh
+ofs run ofs/examples/oal/tbx_demo.oal
+```
+
+![TBX Translator con menú, tabla de traducciones a la izquierda y editor a la derecha](../assets/oal/tbx-translator.png)
+
+Para guardar una vista previa del editor en PPM, ejecuta `ofs ui ofs/examples/oal/tbx_demo.oal -o tbx.ppm`.
+
+### Prueba mínima con `main.ofs`
+
+En el ejemplo `inicio`, el programa carga `app.oal` con `attach {F:app.oal}` y llama a `oal.abrir()` dentro de `core main()`. Pulsa **Confirmar** para cambiar de pantalla y **Sair** para cerrar la ventana.
+
+```sh
+ofs run ofs/examples/oal/inicio/main.ofs
+```

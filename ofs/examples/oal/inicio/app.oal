@@ -1,0 +1,11 @@
+app "Teste OAL via main.ofs" "org.ofs.teste_main"
+
+screen inicio
+  bar "Teste OAL via main.ofs"
+  title "Janela aberta pelo OFS"
+  button "Confirmar" -> @confirmado
+
+screen confirmado
+  bar "Teste concluído"
+  title "Ação recebida"
+  button "Sair" -> @quit

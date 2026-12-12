@@ -1,0 +1,6 @@
+attach {F:app.oal}
+
+core main() {
+    echo("OFS_MAIN_OK");
+    oal.abrir();
+}

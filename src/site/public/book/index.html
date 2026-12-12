@@ -3309,6 +3309,26 @@ input value=cofre.senha() hint=&quot;Senha&quot; password -&gt; cofre.gravar(ite
 <article class="leaf" id="doc-oal-reference-limites" data-ch="ODL / OES / OLL / OAL" data-t="Limites"><div class="leaf-in"><h3 id="h-doc-oal-reference-limites">Limites</h3>
 <ul><li>Texto: campo de texto do sistema via <code>oal.edit_open</code> (<code>keyboard</code> + <code>field</code> como alternativa); sem fontes CJK (a Roboto do sistema não tem japonês).</li><li>Gestos: só toque, arrastar (rolagem) e segurar (<code>long=</code>); sem <code>swipe</code>/<code>pinch</code>. Sem <code>intent</code> e <code>storage</code> declarativos (use <code>android.start_intent</code> e caminhos do <code>android.ofs</code>).</li><li>Camadas: conteúdo (rola), barra, flutuante e <code>canvas full</code>; um <code>canvas full</code> por tela.</li><li>Render em software: telas com muitas imagens grandes ficam mais lentas na primeira vez (decodificação PNG em OFS).</li></ul>
 </div></article>
+<article class="leaf" id="doc-oal-reference-telas-de-exemplo" data-ch="ODL / OES / OLL / OAL" data-t="Telas de exemplo"><div class="leaf-in"><h3 id="h-doc-oal-reference-telas-de-exemplo">Telas de exemplo</h3>
+<p>Abra os exemplos em um ambiente gráfico, a partir da raiz do repositório. Cada arquivo <code>.oal</code> descreve a tela e carrega a lógica do arquivo <code>.ofs</code> ao lado com <code>use</code>. </p>
+<h4>Vitrine com animações</h4>
+<p>A tela <code>vitrine</code> usa <code>grid ... from dados.itens</code> para montar os cards e <code>enter</code> para animar a entrada. Abra o menu no topo para navegar à tela <code>lista</code> e clique em <strong>Opções</strong> para abrir o painel inferior. </p>
+<p><a href="https://github.com/Samwns/Obsidian-Fault-Script/blob/main/ofs/examples/oal/animacao.oal">animacao.oal</a> · <a href="https://github.com/Samwns/Obsidian-Fault-Script/blob/main/ofs/examples/oal/animacao.ofs">animacao.ofs</a> </p>
+<pre><code>ofs run ofs/examples/oal/animacao.oal
+</code></pre>
+<p><img loading="lazy" style="max-width:100%;height:auto" src="../assets/oal/animacao.png" alt="Vitrine após a animação de entrada, com uma grade de jogos em duas colunas"> </p>
+<h4>Editor de traduções para desktop</h4>
+<p>Selecione uma linha na <code>table</code> para carregar a tradução no <code>editor</code>. Redimensione a janela para alternar entre <code>compact</code>, <code>medium</code> e <code>expanded</code>. Na captura, o layout expandido exibe a tabela ao lado do editor. </p>
+<p><a href="https://github.com/Samwns/Obsidian-Fault-Script/blob/main/ofs/examples/oal/tbx_demo.oal">tbx_demo.oal</a> · <a href="https://github.com/Samwns/Obsidian-Fault-Script/blob/main/ofs/examples/oal/tbx_demo.ofs">tbx_demo.ofs</a> </p>
+<pre><code>ofs run ofs/examples/oal/tbx_demo.oal
+</code></pre>
+<p><img loading="lazy" style="max-width:100%;height:auto" src="../assets/oal/tbx-translator.png" alt="TBX Translator com menu, tabela de traduções à esquerda e editor à direita"> </p>
+<p>Para salvar uma prévia do editor em PPM, use <code>ofs ui ofs/examples/oal/tbx_demo.oal -o tbx.ppm</code>. </p>
+<h4>Teste mínimo com <code>main.ofs</code></h4>
+<p>No exemplo <code>inicio</code>, o programa carrega <code>app.oal</code> com <code>attach {F:app.oal}</code> e chama <code>oal.abrir()</code> dentro de <code>core main()</code>. Clique em <strong>Confirmar</strong> para trocar de tela e em <strong>Sair</strong> para fechar a janela. </p>
+<pre><code>ofs run ofs/examples/oal/inicio/main.ofs
+</code></pre>
+</div></article>
 <article class="leaf" id="doc-web-ui" data-ch="ODL / OES / OLL / OAL" data-t="Arquitetura da Stack Web OFS"><div class="leaf-in"><p class="eyebrow">ODL / OES / OLL / OAL</p><h2 class="doc-title">Arquitetura da Stack Web OFS</h2>
 <p>A stack web do OFS é composta por três camadas bem delimitadas: </p>
 <div class="tw"><table><thead><tr><th>Camada</th><th>Extensão</th><th>Finalidade</th></tr></thead><tbody><tr><td>ODL</td><td><code>.odl</code></td><td>Estrutura semântica e conteúdo textual do documento</td></tr><tr><td>OES</td><td><code>.oes</code></td><td>Tokens visuais, layout responsivo e animações</td></tr><tr><td>OFS</td><td><code>.ofs</code></td><td>Lógica nativa de processamento, geração estática e servidor HTTP</td></tr></tbody></table></div>

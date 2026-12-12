@@ -497,3 +497,41 @@ Um SVG simples de ícone (desenho monocromático com `path`, `rect`, `circle`, `
 - Gestos: só toque, arrastar (rolagem) e segurar (`long=`); sem `swipe`/`pinch`. Sem `intent` e `storage` declarativos (use `android.start_intent` e caminhos do `android.ofs`).
 - Camadas: conteúdo (rola), barra, flutuante e `canvas full`; um `canvas full` por tela.
 - Render em software: telas com muitas imagens grandes ficam mais lentas na primeira vez (decodificação PNG em OFS).
+
+## Telas de exemplo
+
+Abra os exemplos em um ambiente gráfico, a partir da raiz do repositório. Cada arquivo `.oal` descreve a tela e carrega a lógica do arquivo `.ofs` ao lado com `use`.
+
+### Vitrine com animações
+
+A tela `vitrine` usa `grid ... from dados.itens` para montar os cards e `enter` para animar a entrada. Abra o menu no topo para navegar à tela `lista` e clique em **Opções** para abrir o painel inferior.
+
+[animacao.oal](https://github.com/Samwns/Obsidian-Fault-Script/blob/main/ofs/examples/oal/animacao.oal) · [animacao.ofs](https://github.com/Samwns/Obsidian-Fault-Script/blob/main/ofs/examples/oal/animacao.ofs)
+
+```sh
+ofs run ofs/examples/oal/animacao.oal
+```
+
+![Vitrine após a animação de entrada, com uma grade de jogos em duas colunas](assets/oal/animacao.png)
+
+### Editor de traduções para desktop
+
+Selecione uma linha na `table` para carregar a tradução no `editor`. Redimensione a janela para alternar entre `compact`, `medium` e `expanded`. Na captura, o layout expandido exibe a tabela ao lado do editor.
+
+[tbx_demo.oal](https://github.com/Samwns/Obsidian-Fault-Script/blob/main/ofs/examples/oal/tbx_demo.oal) · [tbx_demo.ofs](https://github.com/Samwns/Obsidian-Fault-Script/blob/main/ofs/examples/oal/tbx_demo.ofs)
+
+```sh
+ofs run ofs/examples/oal/tbx_demo.oal
+```
+
+![TBX Translator com menu, tabela de traduções à esquerda e editor à direita](assets/oal/tbx-translator.png)
+
+Para salvar uma prévia do editor em PPM, use `ofs ui ofs/examples/oal/tbx_demo.oal -o tbx.ppm`.
+
+### Teste mínimo com `main.ofs`
+
+No exemplo `inicio`, o programa carrega `app.oal` com `attach {F:app.oal}` e chama `oal.abrir()` dentro de `core main()`. Clique em **Confirmar** para trocar de tela e em **Sair** para fechar a janela.
+
+```sh
+ofs run ofs/examples/oal/inicio/main.ofs
+```

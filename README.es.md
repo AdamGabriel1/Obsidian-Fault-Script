@@ -17,6 +17,7 @@
   [**Official Site**](https://samwns.github.io/Obsidian-Fault-Script/docs/)
   · [**Documentation**](https://samwns.github.io/Obsidian-Fault-Script/docs/ref/index.html)
   · [**Downloads**](https://github.com/Samwns/Obsidian-Fault-Script/releases/latest)
+  · [**Bibliotecas de la comunidad**](https://adamgabriel1.github.io/ofs-libs/catalogo/)
   · [**Benchmark**](https://samwns.github.io/Obsidian-Fault-Script/docs/benchmark.html)
   · [**Trademark Policy**](TRADEMARK.md)
   · [**Sponsor / Apoiar**](https://ko-fi.com/samwns)
@@ -87,6 +88,14 @@ ofs run app.ofs        # ejecuta (el código caliente se cristaliza solo a nativ
 ofs refract app.ofs    # ejecuta y aplica cada guardado en vivo, sin reiniciar
 ofs build app.ofs -o app   # compila un binario nativo
 ```
+
+## Bibliotecas de la comunidad
+
+Adam ([AdamGabriel1](https://github.com/AdamGabriel1)) tomó la iniciativa de crear OFS Libs, el catálogo comunitario de paquetes OFS distribuidos mediante Quarry.
+
+- [Explorar el catálogo](https://adamgabriel1.github.io/ofs-libs/catalogo/)
+- [Repositorio](https://github.com/AdamGabriel1/ofs-libs) · [Guía de contribución](https://github.com/AdamGabriel1/ofs-libs/blob/main/CONTRIBUTING.md)
+- [Biblioteca estándar de OFS](docs/es/STANDARD_LIBRARY.md)
 
 <br>
 

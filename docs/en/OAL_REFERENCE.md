@@ -486,3 +486,41 @@ A simple SVG icon (a single-colour drawing with `path`, `rect`, `circle`, `ellip
 - Gestures: only tap, drag (scroll) and long press (`long=`); no `swipe`/`pinch`. No declarative `intent` and `storage` (use `android.start_intent` and the `android.ofs` paths).
 - Layers: content (scrolls), bar, floating and `canvas full`; one `canvas full` per screen.
 - Software rendering: screens with many large images are slower the first time (PNG decoding in OFS).
+
+## Example screens
+
+Run the examples in a graphical session from the repository root. Each `.oal` file describes the screen and loads the logic from the adjacent `.ofs` file with `use`.
+
+### Animated showcase
+
+The `vitrine` screen uses `grid ... from dados.itens` to build the cards and `enter` to animate them. Open the top menu to navigate to the `lista` screen, or click **Opções** to open the bottom sheet.
+
+[animacao.oal](https://github.com/Samwns/Obsidian-Fault-Script/blob/main/ofs/examples/oal/animacao.oal) · [animacao.ofs](https://github.com/Samwns/Obsidian-Fault-Script/blob/main/ofs/examples/oal/animacao.ofs)
+
+```sh
+ofs run ofs/examples/oal/animacao.oal
+```
+
+![Showcase after the entrance animation with a two-column grid of games](../assets/oal/animacao.png)
+
+### Desktop translation editor
+
+Select a row in the `table` to load its translation in the `editor`. Resize the window to switch between `compact`, `medium` and `expanded`. The screenshot shows the expanded layout with the table and editor side by side.
+
+[tbx_demo.oal](https://github.com/Samwns/Obsidian-Fault-Script/blob/main/ofs/examples/oal/tbx_demo.oal) · [tbx_demo.ofs](https://github.com/Samwns/Obsidian-Fault-Script/blob/main/ofs/examples/oal/tbx_demo.ofs)
+
+```sh
+ofs run ofs/examples/oal/tbx_demo.oal
+```
+
+![TBX Translator with a menu, translation table on the left and editor on the right](../assets/oal/tbx-translator.png)
+
+To save a PPM preview of the editor, run `ofs ui ofs/examples/oal/tbx_demo.oal -o tbx.ppm`.
+
+### Minimal `main.ofs` test
+
+In the `inicio` example, the program loads `app.oal` with `attach {F:app.oal}` and calls `oal.abrir()` inside `core main()`. Click **Confirmar** to switch screens and **Sair** to close the window.
+
+```sh
+ofs run ofs/examples/oal/inicio/main.ofs
+```

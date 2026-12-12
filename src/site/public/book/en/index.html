@@ -3296,6 +3296,26 @@ input value=vault.password() hint=&quot;Password&quot; password -&gt; vault.save
 <article class="leaf" id="doc-oal-reference-limits" data-ch="ODL / OES / OLL / OAL" data-t="Limits"><div class="leaf-in"><h3 id="h-doc-oal-reference-limits">Limits</h3>
 <ul><li>Text: system text field via <code>oal.edit_open</code> (<code>keyboard</code> + <code>field</code> as an alternative); no CJK fonts (the system Roboto has no Japanese).</li><li>Gestures: only tap, drag (scroll) and long press (<code>long=</code>); no <code>swipe</code>/<code>pinch</code>. No declarative <code>intent</code> and <code>storage</code> (use <code>android.start_intent</code> and the <code>android.ofs</code> paths).</li><li>Layers: content (scrolls), bar, floating and <code>canvas full</code>; one <code>canvas full</code> per screen.</li><li>Software rendering: screens with many large images are slower the first time (PNG decoding in OFS).</li></ul>
 </div></article>
+<article class="leaf" id="doc-oal-reference-example-screens" data-ch="ODL / OES / OLL / OAL" data-t="Example screens"><div class="leaf-in"><h3 id="h-doc-oal-reference-example-screens">Example screens</h3>
+<p>Run the examples in a graphical session from the repository root. Each <code>.oal</code> file describes the screen and loads the logic from the adjacent <code>.ofs</code> file with <code>use</code>. </p>
+<h4>Animated showcase</h4>
+<p>The <code>vitrine</code> screen uses <code>grid ... from dados.itens</code> to build the cards and <code>enter</code> to animate them. Open the top menu to navigate to the <code>lista</code> screen, or click <strong>Opções</strong> to open the bottom sheet. </p>
+<p><a href="https://github.com/Samwns/Obsidian-Fault-Script/blob/main/ofs/examples/oal/animacao.oal">animacao.oal</a> · <a href="https://github.com/Samwns/Obsidian-Fault-Script/blob/main/ofs/examples/oal/animacao.ofs">animacao.ofs</a> </p>
+<pre><code>ofs run ofs/examples/oal/animacao.oal
+</code></pre>
+<p><img loading="lazy" style="max-width:100%;height:auto" src="../../assets/oal/animacao.png" alt="Showcase after the entrance animation with a two-column grid of games"> </p>
+<h4>Desktop translation editor</h4>
+<p>Select a row in the <code>table</code> to load its translation in the <code>editor</code>. Resize the window to switch between <code>compact</code>, <code>medium</code> and <code>expanded</code>. The screenshot shows the expanded layout with the table and editor side by side. </p>
+<p><a href="https://github.com/Samwns/Obsidian-Fault-Script/blob/main/ofs/examples/oal/tbx_demo.oal">tbx_demo.oal</a> · <a href="https://github.com/Samwns/Obsidian-Fault-Script/blob/main/ofs/examples/oal/tbx_demo.ofs">tbx_demo.ofs</a> </p>
+<pre><code>ofs run ofs/examples/oal/tbx_demo.oal
+</code></pre>
+<p><img loading="lazy" style="max-width:100%;height:auto" src="../../assets/oal/tbx-translator.png" alt="TBX Translator with a menu, translation table on the left and editor on the right"> </p>
+<p>To save a PPM preview of the editor, run <code>ofs ui ofs/examples/oal/tbx_demo.oal -o tbx.ppm</code>. </p>
+<h4>Minimal <code>main.ofs</code> test</h4>
+<p>In the <code>inicio</code> example, the program loads <code>app.oal</code> with <code>attach {F:app.oal}</code> and calls <code>oal.abrir()</code> inside <code>core main()</code>. Click <strong>Confirmar</strong> to switch screens and <strong>Sair</strong> to close the window. </p>
+<pre><code>ofs run ofs/examples/oal/inicio/main.ofs
+</code></pre>
+</div></article>
 <article class="leaf" id="doc-web-ui" data-ch="ODL / OES / OLL / OAL" data-t="OFS Web Stack Architecture"><div class="leaf-in"><p class="eyebrow">ODL / OES / OLL / OAL</p><h2 class="doc-title">OFS Web Stack Architecture</h2>
 <p>The OFS web stack is structured across three distinct layers: </p>
 <div class="tw"><table><thead><tr><th>Layer</th><th>Extension</th><th>Purpose</th></tr></thead><tbody><tr><td>ODL</td><td><code>.odl</code></td><td>Semantic document structure and textual content</td></tr><tr><td>OES</td><td><code>.oes</code></td><td>Design tokens, responsive layout rules, and keyframe animations</td></tr><tr><td>OFS</td><td><code>.ofs</code></td><td>Native processing logic, static page generation, and HTTP serving</td></tr></tbody></table></div>
