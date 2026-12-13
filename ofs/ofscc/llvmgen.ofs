@@ -5320,14 +5320,14 @@ namespace llvmgen {
                 if (ofs_str_eq(hrl, "void")) {
                     cg_emit("  call void " + hfn + "(" + hargs + ")");
                     arena_resume(har_save);
-                    emit_throw_check();
+                    if (_throw_used) { emit_throw_check(); }
                     _expr_val = "";
                     _expr_type = "void";
                 } else {
                     forge hres = next_tmp("hres");
                     cg_emit("  " + hres + " = call " + hrl + " " + hfn + "(" + hargs + ")");
                     arena_resume(har_save);
-                    emit_throw_check();
+                    if (_throw_used) { emit_throw_check(); }
                     _expr_val = hres;
                     _expr_type = hc_rt;
                 }
