@@ -1,6 +1,5 @@
 // OFS Compiler — Reporter
-// Consome eventos de events.ofs e os escreve em stderr (Plain) ou stdout (Json).
-// Fancy fica para fase posterior.
+// Consome eventos de events.ofs e formata a saida em Plain, Fancy ou JSON.
 
 forge REPORTER_PLAIN: stone = 1;
 forge REPORTER_FANCY: stone = 2;
@@ -325,12 +324,11 @@ vein anim_finish() -> void {
     _anim_last_stage = 0;
 }
 
-// ── Saída para stderr (via fprintf) ───────────────────────────────────
-// Temporário: usamos echo (stdout) até expormos fprintf(stderr) no runtime.
-// O contrato do plano é "status → stderr"; por ora logamos e separamos no
-// wrapper ofs depois que o runtime expuser stderr.
+// Em symbols, os eventos do reporter vao para stderr. O stdout fica
+// reservado ao indice de simbolos com os diagnosticos coletados.
 vein _emit_line(s: obsidian) -> void {
-    echo(s);
+    if (_diag_collect) { write(2, s + "\n", ofs_str_len(s) + 1); }
+    else               { echo(s); }
 }
 
 // Fase 5 — acumula o tempo total do pipeline para `duration_ms_total`.

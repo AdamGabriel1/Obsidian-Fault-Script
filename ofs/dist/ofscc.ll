@@ -305,7 +305,7 @@ source_filename = "ofs_module"
 @str.286 = private unnamed_addr constant [9 x i8] c"finished\00", align 1
 @str.287 = private unnamed_addr constant [12 x i8] c"program_out\00", align 1
 @str.288 = private unnamed_addr constant [5 x i8] c"-\5C|/\00", align 1
-@str.289 = private unnamed_addr constant [27 x i8] c"ofs/ofscc/reporter.ofs:305\00", align 1
+@str.289 = private unnamed_addr constant [27 x i8] c"ofs/ofscc/reporter.ofs:304\00", align 1
 @str.290 = private unnamed_addr constant [10 x i8] c"{\22kind\22:\22\00", align 1
 @str.291 = private unnamed_addr constant [12 x i8] c",\22locale\22:\22\00", align 1
 @str.292 = private unnamed_addr constant [11 x i8] c",\22stage\22:\22\00", align 1
@@ -329,8 +329,8 @@ source_filename = "ofs_module"
 @str.310 = private unnamed_addr constant [3 x i8] c"\5Ct\00", align 1
 @str.311 = private unnamed_addr constant [5 x i8] c"\5Cu00\00", align 1
 @str.312 = private unnamed_addr constant [17 x i8] c"0123456789abcdef\00", align 1
-@str.313 = private unnamed_addr constant [27 x i8] c"ofs/ofscc/reporter.ofs:441\00", align 1
-@str.314 = private unnamed_addr constant [27 x i8] c"ofs/ofscc/reporter.ofs:442\00", align 1
+@str.313 = private unnamed_addr constant [27 x i8] c"ofs/ofscc/reporter.ofs:439\00", align 1
+@str.314 = private unnamed_addr constant [27 x i8] c"ofs/ofscc/reporter.ofs:440\00", align 1
 @str.315 = private unnamed_addr constant [31 x i8] c"{\22kind\22:\22diagnostic\22,\22level\22:\22\00", align 1
 @str.316 = private unnamed_addr constant [15 x i8] c"\22,\22category\22:\22\00", align 1
 @str.317 = private unnamed_addr constant [10 x i8] c",\22file\22:\22\00", align 1
@@ -4779,7 +4779,7 @@ source_filename = "ofs_module"
 @str.4760 = private unnamed_addr constant [18 x i8] c"attach {desktop}\0A\00", align 1
 @str.4761 = private unnamed_addr constant [28 x i8] c"attach {F:oal_android.ofs}\0A\00", align 1
 @str.4762 = private unnamed_addr constant [32 x i8] c"\0Avein oal_app_init() -> void {\0A\00", align 1
-@str.4763 = private unnamed_addr constant [19 x i8] c"    oal.log(\22OAL: \00", align 1
+@str.4763 = private unnamed_addr constant [25 x i8] c"    oal.debug_log(\22OAL: \00", align 1
 @str.4764 = private unnamed_addr constant [5 x i8] c")\22)\0A\00", align 1
 @str.4765 = private unnamed_addr constant [23 x i8] c"    oal.set_ol_theme(\22\00", align 1
 @str.4766 = private unnamed_addr constant [28 x i8] c"    oal.row_natural = true\0A\00", align 1
@@ -5078,18 +5078,18 @@ source_filename = "ofs_module"
 @str.5059 = private unnamed_addr constant [64 x i8] c"use 'ofs run' pelo launcher (ele compila e abre) ou 'ofs build'\00", align 1
 @str.5060 = private unnamed_addr constant [18 x i8] c"OFS_MAGMA_CAPROCK\00", align 1
 @str.5061 = private unnamed_addr constant [18 x i8] c"OFS_DUMP_EXPANDED\00", align 1
-@str.5062 = private unnamed_addr constant [25 x i8] c"ofs/ofscc/ofscc.ofs:1910\00", align 1
-@str.5063 = private unnamed_addr constant [25 x i8] c"ofs/ofscc/ofscc.ofs:1923\00", align 1
+@str.5062 = private unnamed_addr constant [25 x i8] c"ofs/ofscc/ofscc.ofs:1911\00", align 1
+@str.5063 = private unnamed_addr constant [25 x i8] c"ofs/ofscc/ofscc.ofs:1924\00", align 1
 @str.5064 = private unnamed_addr constant [5 x i8] c"tok(\00", align 1
 @str.5065 = private unnamed_addr constant [4 x i8] c") '\00", align 1
-@str.5066 = private unnamed_addr constant [25 x i8] c"ofs/ofscc/ofscc.ofs:1947\00", align 1
+@str.5066 = private unnamed_addr constant [25 x i8] c"ofs/ofscc/ofscc.ofs:1948\00", align 1
 @str.5067 = private unnamed_addr constant [16 x i8] c"AST root kind: \00", align 1
 @str.5068 = private unnamed_addr constant [14 x i8] c"OFS_CONTRACTS\00", align 1
-@str.5069 = private unnamed_addr constant [25 x i8] c"ofs/ofscc/ofscc.ofs:2002\00", align 1
+@str.5069 = private unnamed_addr constant [25 x i8] c"ofs/ofscc/ofscc.ofs:2003\00", align 1
 @str.5070 = private unnamed_addr constant [19 x i8] c"OFSCC_REFRACT_BASE\00", align 1
 @str.5071 = private unnamed_addr constant [64 x i8] c"refract: OFSCC_REFRACT_BASE (manifesto do app) nao encontrado: \00", align 1
 @str.5072 = private unnamed_addr constant [12 x i8] c"OFS_REFRACT\00", align 1
-@str.5073 = private unnamed_addr constant [25 x i8] c"ofs/ofscc/ofscc.ofs:2087\00", align 1
+@str.5073 = private unnamed_addr constant [25 x i8] c"ofs/ofscc/ofscc.ofs:2088\00", align 1
 @str.5074 = private unnamed_addr constant [9 x i8] c"1 module\00", align 1
 @str.5075 = private unnamed_addr constant [3 x i8] c".o\00", align 1
 @str.5076 = private unnamed_addr constant [12 x i8] c"OFS_RUNTIME\00", align 1
@@ -5110,8 +5110,8 @@ source_filename = "ofs_module"
 @str.5091 = private unnamed_addr constant [138 x i8] c" 2>&1 || ld -dynamic-linker /lib/x86_64-linux-gnu/ld-linux-x86-64.so.2 /usr/lib/x86_64-linux-gnu/crt1.o /usr/lib/x86_64-linux-gnu/crti.o \00", align 1
 @str.5092 = private unnamed_addr constant [46 x i8] c" -lc -lm /usr/lib/x86_64-linux-gnu/crtn.o -o \00", align 1
 @str.5093 = private unnamed_addr constant [7 x i8] c" 2>&1)\00", align 1
-@str.5094 = private unnamed_addr constant [25 x i8] c"ofs/ofscc/ofscc.ofs:2138\00", align 1
-@str.5095 = private unnamed_addr constant [25 x i8] c"ofs/ofscc/ofscc.ofs:2139\00", align 1
+@str.5094 = private unnamed_addr constant [25 x i8] c"ofs/ofscc/ofscc.ofs:2139\00", align 1
+@str.5095 = private unnamed_addr constant [25 x i8] c"ofs/ofscc/ofscc.ofs:2140\00", align 1
 @_out_file = global ptr null
 @_cg_fn_on = global i32 0
 @_cg_fn_buf = global ptr null
@@ -25042,14 +25042,32 @@ if_end2315:
   ret void
 }
 
-define void @_emit_line(ptr nocapture readonly %s) {
+define void @_emit_line(ptr nocapture %s) {
 entry:
   %s.addr = alloca ptr, align 8
   %s.addr_own = alloca i64, align 8
   store ptr %s, ptr %s.addr
   store i64 0, ptr %s.addr_own
+  %_diag_collect_val6660 = load i32, ptr @_diag_collect
+  %cond6661 = icmp ne i32 %_diag_collect_val6660, 0
+  br i1 %cond6661, label %if_then2316, label %if_else2317
+
+if_then2316:
+  %s_val6662 = load ptr, ptr %s.addr
+  %concat6663 = call ptr @ofs_str_concat(ptr %s_val6662, ptr @str.12)
+  %s_val6664 = load ptr, ptr %s.addr
+  %strlen6665 = call i64 @ofs_str_len(ptr %s_val6664)
+  %op6666 = add i64 %strlen6665, 1
+  call void @__ofs_str_forget(ptr %concat6663)
+  %call6667 = call i64 @write(i64 2, ptr %concat6663, i64 %op6666)
+  br label %if_end2318
+
+if_else2317:
   %s_val6660 = load ptr, ptr %s.addr
   call void @echo_obsidian(ptr %s_val6660)
+  br label %if_end2318
+
+if_end2318:
   %sf_val6661 = load ptr, ptr %s.addr
   %sf_own6662 = load i64, ptr %s.addr_own
   call void @ofs_str_release(ptr %sf_val6661, i64 %sf_own6662)
@@ -25452,7 +25470,7 @@ if_end2361:
   ret void
 }
 
-define void @_emit_plain(ptr nocapture readonly %e) {
+define void @_emit_plain(ptr nocapture %e) {
 entry:
   %ms_txt6879 = alloca ptr, align 8
   %ms_txt6879_own = alloca i64, align 8
@@ -168132,7 +168150,18 @@ if_then20910:
   call void @cg_emit(ptr %concat66411)
   %har_save_val66412 = load ptr, ptr %har_save66401
   call void @llvmgen__arena_resume(ptr %har_save_val66412)
+  %llvmgen___throw_used_val66421 = load i32, ptr @llvmgen___throw_used
+  %cond66422 = icmp ne i32 %llvmgen___throw_used_val66421, 0
+  br i1 %cond66422, label %if_then20916, label %if_else20917
+
+if_then20916:
   call void @llvmgen__emit_throw_check()
+  br label %if_end20918
+
+if_else20917:
+  br label %if_end20918
+
+if_end20918:
   store ptr @str.0, ptr @llvmgen___expr_val
   store ptr @str.108, ptr @llvmgen___expr_type
   br label %if_end20912
@@ -168155,7 +168184,18 @@ if_else20911:
   call void @cg_emit(ptr %concat66426)
   %har_save_val66427 = load ptr, ptr %har_save66401
   call void @llvmgen__arena_resume(ptr %har_save_val66427)
+  %llvmgen___throw_used_val66438 = load i32, ptr @llvmgen___throw_used
+  %cond66439 = icmp ne i32 %llvmgen___throw_used_val66438, 0
+  br i1 %cond66439, label %if_then20919, label %if_else20920
+
+if_then20919:
   call void @llvmgen__emit_throw_check()
+  br label %if_end20921
+
+if_else20920:
+  br label %if_end20921
+
+if_end20921:
   %hres_val66428 = load ptr, ptr %hres66413
   store ptr %hres_val66428, ptr @llvmgen___expr_val
   %hc_rt_val66429 = load ptr, ptr %hc_rt66221
@@ -471000,6 +471040,7 @@ entry:
   %i194309 = alloca i64, align 8
   %xl194314 = alloca i64, align 8
   %f194317 = alloca ptr, align 8
+  %sc_slot194332 = alloca i1, align 1
   %fi194323 = alloca i64, align 8
   %j194325 = alloca i64, align 8
   %arr_push194377 = alloca ptr, align 8
@@ -471280,7 +471321,20 @@ while_body62630:
   %f_val194320 = load ptr, ptr %f194317
   %strlen194321 = call i64 @ofs_str_len(ptr %f_val194320)
   %cmp194322 = icmp sgt i64 %strlen194321, 0
-  br i1 %cmp194322, label %if_then62632, label %if_else62633
+  store i1 %cmp194322, ptr %sc_slot194332
+  br i1 %cmp194322, label %sc_rhs62641, label %sc_end62642
+
+sc_rhs62641:
+  %f_val194336 = load ptr, ptr %f194317
+  %call194337 = call i32 @oal_is_iface(ptr %f_val194336)
+  %cond194338 = icmp ne i32 %call194337, 0
+  %not194339 = xor i1 %cond194338, true
+  store i1 %not194339, ptr %sc_slot194332
+  br label %sc_end62642
+
+sc_end62642:
+  %sc194340 = load i1, ptr %sc_slot194332
+  br i1 %sc194340, label %if_then62632, label %if_else62633
 
 if_then62632:
   %neg194324 = sub i64 0, 1

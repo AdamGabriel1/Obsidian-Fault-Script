@@ -69,9 +69,9 @@ then ok "JSON: escape de aspas, barra, tab e UTF-8 no contexto do token"
 else fail "JSON: escape (ver $T/esc.out)"; fi
 
 # ── 2. Indice de simbolos (fixture valida)
-sym() { (cd "$HERE" && OFSCC_MODE=symbols OFSCC_INPUT="$1" timeout 60 "$CC" </dev/null 2>/dev/null); }
-sym indice.ofs > "$T/indice.json"; rc1=$?
-sym indice_erro.ofs > "$T/erro.json"; rc2=$?
+sym() { (cd "$HERE" && OFS_PROGRESS=json OFSCC_MODE=symbols OFSCC_INPUT="$1" timeout 60 "$CC" </dev/null); }
+sym indice.ofs > "$T/indice.json" 2>"$T/indice.progress"; rc1=$?
+sym indice_erro.ofs > "$T/erro.json" 2>"$T/erro.progress"; rc2=$?
 [ "$rc1" -eq 0 ] && [ "$rc2" -eq 0 ] && ok "symbols: sai com codigo 0 (valido e com erro de sintaxe)" || fail "symbols: codigo de saida $rc1/$rc2"
 if python3 -I - "$T/indice.json" <<'PY'
 import json, sys
@@ -112,6 +112,20 @@ PY
 then ok "symbols: arquivo com erro de sintaxe sai com o diagnostico e as definicoes que deu para ler"
 else fail "symbols: arquivo com erro"; fi
 
+if python3 -I - "$T/indice.progress" "$T/erro.progress" <<'PYTEST'
+import json, sys
+for path in sys.argv[1:]:
+    with open(path, encoding="utf-8") as stream:
+        events = {(event["kind"], event["stage"]) for event in map(json.loads, stream)}
+    assert events == {
+        (kind, stage)
+        for kind in ("stage_start", "stage_end")
+        for stage in ("read", "lex", "parse")
+    }, (path, events)
+PYTEST
+then ok "symbols: etapas saem no stderr e o indice fica no stdout"
+else fail "symbols: progresso no stderr"; fi
+
 # ── 3. ./.ofs/libs do projeto: antes da biblioteca global
 P="$T/projeto"; mkdir -p "$P/src/.ofs/libs" "$P/.ofs/libs"
 cat > "$P/.ofs/libs/modproj.ofs" <<'OFS'
@@ -131,7 +145,7 @@ mkdir -p "$T/global/.ofs/libs" "$T/home/.ofs/libs"
 grep -q "modulo_so_no_global" "$T/proj2.out" && grep -q "\.ofs/libs/modulo_so_no_global" "$T/proj2.out" && ok "attach: 'procurado em' lista os caminhos ./.ofs/libs" || { cat "$T/proj2.out" | head -8; fail "attach: lista de caminhos"; }
 
 # ── 4. item 13: metodo com def e instancias de genericos no indice
-OFS_PROGRESS=plain OFSCC_MODE=symbols OFSCC_INPUT="$HERE/metodo_generico.ofs" timeout 60 "$CC" </dev/null >"$T/mg.json" 2>&1
+OFS_PROGRESS=plain OFSCC_MODE=symbols OFSCC_INPUT="$HERE/metodo_generico.ofs" timeout 60 "$CC" </dev/null >"$T/mg.json" 2>"$T/mg.progress"
 if python3 -I - "$T/mg.json" <<'PY'
 import json, sys
 d = json.loads(open(sys.argv[1], encoding="utf-8").read())
