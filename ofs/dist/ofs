@@ -647,6 +647,9 @@ native_link() {
   # OFS_LINK_LIBS: bibliotecas extras do usuario (ex.: OFS_LINK_LIBS="-lssl -lcrypto")
   _ofs_user_libs=()
   read -r -a _ofs_user_libs <<< "${OFS_LINK_LIBS:-}"
+  if [ "${#_ofs_user_libs[@]}" -gt 0 ]; then
+    extra_libs+=("${_ofs_user_libs[@]}")
+  fi
   if [ "$target_os" = "windows" ] || [ "$target_os" = "win64" ]; then
     if [ "${OFS_LIBC:-}" = off ]; then
       native_link_nolibc_win "$in_ll" "$out_bin"
