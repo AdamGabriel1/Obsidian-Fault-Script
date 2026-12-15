@@ -1278,6 +1278,7 @@ $inputFile = ""
 $output = ""
 $translateTo = ""
 $targetOs = "native"
+$targetExplicit = $false
 $androidManifest = ""
 $androidInstall = $false
 $androidSerial = ""
@@ -1302,9 +1303,10 @@ for ($i = 0; $i -lt $rest.Count; $i++) {
         if ($i -lt $rest.Count) { $translateTo = $rest[$i] }
     } elseif ($rest[$i] -in @("--target", "-t")) {
         $i++
-        if ($i -lt $rest.Count) { $targetOs = $rest[$i] }
+        if ($i -lt $rest.Count) { $targetOs = $rest[$i]; $targetExplicit = $true }
     } elseif ($rest[$i] -like "--target=*") {
         $targetOs = $rest[$i].Substring(9)
+        $targetExplicit = $true
     } elseif ($rest[$i] -eq "--manifest") {
         $i++
         if ($i -lt $rest.Count) { $androidManifest = $rest[$i] }
@@ -1399,13 +1401,26 @@ if ($mode -eq "ir") {
 }
 
 if ($mode -eq "asm") {
+    if (-not $inputFile) { Stop-Ofs "uso: ofs asm <arquivo.ofs> [--target <triple>] [-o <saida.s>]" }
+    if ($inputExt -ne ".ofs") { Stop-Ofs "ofs asm: a entrada deve ser um arquivo .ofs: $inputFile" }
+    if (-not (Test-Path -LiteralPath $inputFile -PathType Leaf)) { Stop-Ofs "ofs asm: arquivo nao encontrado: $inputFile" }
     if (-not $output) { $output = "$name.s" }
     if (-not $output.EndsWith(".s")) { $output = "$output.s" }
-    Invoke-OfsccEnv -InputPath $inputFile -Mode "ir" -IrOutput $ll
-    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    if (-not (Confirm-Clang)) { Stop-Ofs "o clang (LLVM) nao foi encontrado no PATH: instale com winget install LLVM.LLVM" }
-    & clang -Wno-override-module @LlvmIrFlags -S $ll -o $output
-    Remove-Item $ll -ErrorAction SilentlyContinue
+    $previousTarget = $env:OFSCC_TARGET
+    if ($targetExplicit) { $env:OFSCC_TARGET = $targetOs }
+    try {
+        Invoke-OfsccEnv -InputPath $inputFile -Mode "ir" -IrOutput $ll
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        if (-not (Confirm-Clang)) { Stop-Ofs "o clang (LLVM) nao foi encontrado no PATH: instale com winget install LLVM.LLVM" }
+        $clangArgs = @("-Wno-override-module") + @($LlvmIrFlags) + @("-S", $ll, "-o", $output)
+        if ($targetExplicit) { $clangArgs = @("-Wno-override-module", "--target=$targetOs") + @($LlvmIrFlags) + @("-S", $ll, "-o", $output) }
+        & clang @clangArgs
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    } finally {
+        Remove-Item $ll -ErrorAction SilentlyContinue
+        if ($null -eq $previousTarget) { Remove-Item Env:OFSCC_TARGET -ErrorAction SilentlyContinue }
+        else { $env:OFSCC_TARGET = $previousTarget }
+    }
     Write-Output "ASM: $output"
     exit $LASTEXITCODE
 }

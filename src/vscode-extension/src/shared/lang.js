@@ -23,7 +23,7 @@ const MODULES = [
   'oal-android', 'oal-runtime', 'oal-x11', 'png', 'sha256', 'tls', 'tls-windows', 'wav', 'zip',
   'magma', 'mpeg4v', 'sort', 'vecmath', 'gpu', 'gpu_gles', 'gpu_vulkan', 'gpu3d', 'gpu3d_gles',
   'wlwin', 'ofswin', 'cocoa-macos', 'oll-macos', 'oal-macos', 'json', 'textmap', 'map', 'process', 'process-windows', 'sqlite', 'desktop', 'desktop-windows',
-  'sieve', 'utf8', 'chrono', 'random', 'conduit', 'xenolith'
+  'regex', 'sieve', 'wasm', 'utf8', 'chrono', 'random', 'conduit', 'xenolith'
 ];
 
 // Descricao curta (pt) dos modulos que aparecem no autocompletar de `attach {..}`.
@@ -52,7 +52,9 @@ const MODULE_DOCS = {
   'sqlite': 'banco SQLite 3 via libsqlite3.so.0',
   'desktop': 'area de transferencia, dialogos de arquivo, notificacoes e URLs (Linux)',
   'desktop-windows': 'area de transferencia, dialogos e shell (Win32)',
-  'sieve': 'crivo de Eratostenes e primos',
+  'regex': 'API curta de expressoes regulares, baseada no sieve',
+  'sieve': 'expressoes regulares UTF-8 com NFA e sem retrocesso',
+  'wasm': 'API de host para stdout, stderr, relogio, aleatoriedade e saida',
   'xenolith': 'memoria, texto e alocador nativos em OFS (xen_memcpy, xen_strlen, xen_alloc...)',
   'utf8': 'codificacao e decodificacao UTF-8',
   'chrono': 'data e hora',

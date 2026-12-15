@@ -781,17 +781,21 @@ native_link() {
 native_asm() {
   local in_ll="$1"
   local out_s="$2"
+  local triple="${3:-}"
   if [ "$(ofs_opt_level)" != 0 ] && command -v clang >/dev/null 2>&1; then
     local clang_asm=(clang -S -Wno-override-module "$(ofs_opt_flag)")
+    [ -n "$triple" ] && clang_asm+=("--target=$triple")
     if [ "${#OFS_LLVM_IR_FLAGS[@]}" -gt 0 ]; then
       clang_asm+=(${OFS_LLVM_IR_FLAGS[@]+"${OFS_LLVM_IR_FLAGS[@]}"})
     fi
     clang_asm+=("$in_ll" -o "$out_s")
     ${clang_asm[@]+"${clang_asm[@]}"}
   elif command -v llc >/dev/null 2>&1; then
-    llc "$in_ll" -o "$out_s"
+    if [ -n "$triple" ]; then llc -mtriple="$triple" "$in_ll" -o "$out_s"
+    else llc "$in_ll" -o "$out_s"; fi
   else
     local clang_asm=(clang -S -Wno-override-module)
+    [ -n "$triple" ] && clang_asm+=("--target=$triple")
     if [ "${#OFS_LLVM_IR_FLAGS[@]}" -gt 0 ]; then
       clang_asm+=(${OFS_LLVM_IR_FLAGS[@]+"${OFS_LLVM_IR_FLAGS[@]}"})
     fi
@@ -2064,6 +2068,7 @@ mode="$cmd"
 input=""
 output=""
 target_os="linux"
+target_explicit=false
 run_native=false
 relatorio_build=false
 android_manifest=""
@@ -2094,10 +2099,12 @@ while [ "$#" -gt 0 ]; do
       ;;
     --target|-t)
       target_os="${2:-linux}"
+      target_explicit=true
       shift 2
       ;;
     --target=*)
       target_os="${1#*=}"
+      target_explicit=true
       shift
       ;;
     --native)
@@ -2320,10 +2327,18 @@ case "$mode" in
     OFSCC_INPUT="$input" OFSCC_MODE=ir OFSCC_C_OUT="$output" "$OFSCC"
     ;;
   asm)
+    [ -n "$input" ] || { echo "uso: ofs asm <arquivo.ofs> [--target <triple>] [-o <saida.s>]" >&2; exit 2; }
+    case "$input" in *.ofs) ;; *) echo "ofs asm: a entrada deve ser um arquivo .ofs: $input" >&2; exit 2 ;; esac
+    [ -f "$input" ] || { echo "ofs asm: arquivo nao encontrado: $input" >&2; exit 2; }
     [ -n "$output" ] || output="$name.s"
     case "$output" in *.s) ;; *) output="$output.s" ;; esac
-    OFSCC_INPUT="$input" OFSCC_MODE=ir OFSCC_C_OUT="$ll" "$OFSCC"
-    native_asm "$ll" "$output"
+    if [ "$target_explicit" = true ]; then
+      OFSCC_TARGET="$target_os" OFSCC_INPUT="$input" OFSCC_MODE=ir OFSCC_C_OUT="$ll" "$OFSCC"
+    else
+      OFSCC_INPUT="$input" OFSCC_MODE=ir OFSCC_C_OUT="$ll" "$OFSCC"
+    fi
+    if [ "$target_explicit" = true ]; then native_asm "$ll" "$output" "$target_os"
+    else native_asm "$ll" "$output"; fi
     rm -f "$ll"
     echo "ASM: $output"
     ;;

@@ -782,6 +782,9 @@ const STDLIB_NAMES = {
   'icons':           'icons.ofs',
   'hashmap':         'hashmap.ofs',
   'strbuf':          'strbuf.ofs',
+  'regex':           'regex.ofs',
+  'sieve':           'sieve.ofs',
+  'wasm':            'wasm.ofs',
 };
 
 function getStdlibSearchDirs(docDir) {

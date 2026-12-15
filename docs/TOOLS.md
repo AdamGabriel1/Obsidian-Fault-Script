@@ -113,6 +113,11 @@ ofs polish [--check] [--diff] [alvos]
 
 ## Otimização do IR: `OFS_OPT` e `ofs build --debug`
 
+`ofs asm arquivo.ofs` gera o assembly nativo do alvo e grava `arquivo.s`.
+`--target <triple>` seleciona o alvo do LLVM, por exemplo
+`ofs asm --target wasm32-unknown-unknown exemplo.ofs`. Isso gera assembly
+WebAssembly em `.s`; a ligação ainda é necessária para obter um módulo `.wasm`.
+
 O `ofscc` chamado direto (`OFSCC_MODE=build-ir`, sem o launcher) segue o mesmo `OFS_OPT`: `0` vai ao `llc`; `1`, `2`, `3` e `s` passam pelo `clang -O<n>` (ou `opt` + `llc`, sem clang). Diferença: o launcher põe `OFSCC_LAA_GUARD=0` sozinho com clang 15 ou mais novo; chamando o driver direto, defina a variável à mão para obter o mesmo objeto.
 
 ```bash

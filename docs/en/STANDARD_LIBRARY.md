@@ -105,6 +105,31 @@ core main() {
 
 ANSI escape code constants and helpers for styled terminal output on compatible emulators.
 
+### `wasm.ofs`
+
+OFS layer for output, clock, randomness, and process exit in WebAssembly modules:
+
+- `wasm.write(text)` and `wasm.println(text)`: write to stdout.
+- `wasm.write_err(text)` and `wasm.error(text)`: write to stderr.
+- `wasm.now_ms()`: milliseconds since the Unix epoch.
+- `wasm.random()`: pseudorandom value in `[0, 1)`.
+- `wasm.exit(code)`: exits through the host.
+
+```ofs
+claim rift
+attach {wasm}
+
+core main() {
+    wasm.println("OFS inside WebAssembly");
+    wasm.error("diagnostic message");
+}
+```
+
+The module is implemented in OFS and imports `env.js_write`, `env.js_write_err`,
+`env.js_exit`, `env.agora`, and `env.aleatorio`. The host must provide these
+imports. `wasm.ofs` defines the host API; producing and linking a `.wasm` remains
+the responsibility of the compiler and host workflow.
+
 ---
 
 ### `sort.ofs`
@@ -244,6 +269,27 @@ core main() {
 ```
 
 Works the same in `ofs build` and `ofs run` (test `sieve_basic`).
+
+### `regex.ofs`
+
+A short-name facade over `sieve` for projects that prefer the conventional `regex` name. It uses the same engine, syntax, UTF-8 behavior, limits, and global handle registry documented above. Use `attach {sieve}` to access the full API directly.
+
+- `regex.compile(pattern)`, `regex.crack()`: compile and read the latest error message.
+- `regex.test(re, text)`: test whether a match exists.
+- `regex.find(re, text)` / `regex.find_from(re, text, start)`: start byte offset or `-1`.
+- `regex.match_end(re)` / `regex.group(re, n)`: exclusive end and group from the last match.
+- `regex.find_all(re, text)`, `regex.replace(re, text, replacement)`, `regex.split(re, text)`: bulk operations.
+
+```ofs
+attach {regex}
+
+core main() {
+    fog re = regex.compile("(\\d+)-(\\d+)");
+    if (regex.test(re, "tel 12-34")) {
+        echo(regex.group(re, 2));  // 34
+    }
+}
+```
 
 ### `utf8.ofs`
 
