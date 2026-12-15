@@ -99,8 +99,3 @@ Adam ([AdamGabriel1](https://github.com/AdamGabriel1)) took the initiative to cr
 
 <br>
 
-<div align="center">
-  <a href="https://ko-fi.com/samwns" target="_blank" rel="noopener noreferrer">
-    <img src="https://storage.ko-fi.com/cdn/kofi3.png?v=3" height="36" alt="Apoie no Ko-fi / Support on Ko-fi" />
-  </a>
-</div>
