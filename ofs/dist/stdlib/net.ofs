@@ -200,7 +200,9 @@ namespace net {
             forge terminator: *u8 = (buf as stone + n) as *u8;
             *terminator = 0 as u8;
         }
-        return buf as obsidian;
+        forge out: obsidian = "";
+        fracture { out = buf as obsidian; }
+        return out;
     }
 
     vein udp_close(fd: stone) -> void {
