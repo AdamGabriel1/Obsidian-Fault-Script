@@ -1,8 +1,12 @@
 // Smoke do backend cocoa (macOS): roda no job macOS do CI (headless).
 // Confere as chamadas tipadas do Objective-C (double e NSString) e abre e
 // fecha uma janela AppKit com um quadro de canvas.
+claim rift
 attach {F:../stdlib/cocoa_macos.ofs}
 attach {F:../stdlib/canvas.ofs}
+
+// Preserva a ultima etapa no log do CI mesmo se o AppKit encerrar o processo.
+extern vein fflush(stream: *stone) -> i32
 
 core main() {
     if (!cocoa_macos.selftest()) {
@@ -10,11 +14,13 @@ core main() {
         exit(1);
     }
     echo("OK selftest");
+    fracture { fflush(null); }
     if (!cocoa_macos.open("OFS cocoa smoke", 64, 48)) {
         echo("FAIL open: nao abriu a janela AppKit");
         exit(1);
     }
     echo("OK open " + "64x48");
+    fracture { fflush(null); }
     // escala da tela (1 normal, 2 Retina) e tamanho minimo (so registra; nao falha)
     echo("INFO scale=" + ofs_stone_to_obsidian(cocoa_macos.scale()));
     cocoa_macos.set_min_size(40, 30);
@@ -23,6 +29,8 @@ core main() {
     forge cv = canvas.create(64, 48);
     canvas.clear(cv, 4294901760);
     cocoa_macos.present(cv);
+    echo("OK present");
+    fracture { fflush(null); }
     forge n = 0;
     while (n < 20) {
         forge ev = cocoa_macos.poll();
@@ -31,6 +39,13 @@ core main() {
         cocoa_macos.sleep_ms(5);
         n = n + 1;
     }
+    // Confere os dois ultimos doubles do NSRect lido pelo poll, depois do NSPoint inicial.
+    if (cocoa_macos._fw <= 0 || cocoa_macos._fh <= 0) {
+        echo("FAIL poll: tamanho invalido no NSRect");
+        exit(1);
+    }
+    echo("OK poll");
+    fracture { fflush(null); }
     cocoa_macos.close();
     if (cocoa_macos.is_open()) {
         echo("FAIL close: a janela continua aberta");
