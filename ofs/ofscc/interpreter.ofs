@@ -275,6 +275,24 @@ forge COL_S: stone = 32;
 forge COL_REF: stone = 64;
 
 namespace interpreter {
+    // Limite cooperativo de statements por interpretacao. O runtime embutido
+    // pode definir um teto para codigo nao confiavel antes de chamar run();
+    // zero mantem o comportamento sem limite do `ofs run` convencional.
+    forge _run_budget: stone = 0;
+    forge _run_steps: stone = 0;
+    forge _run_budget_hit: bool = false;
+
+    vein set_run_budget(limit: stone) -> void {
+        _run_budget = limit;
+        if (_run_budget < 0) { _run_budget = 0; }
+        _run_steps = 0;
+        _run_budget_hit = false;
+    }
+
+    vein run_budget_hit() -> bool {
+        return _run_budget_hit;
+    }
+
 
     // ── Global Interpreter State ──────────────────────────────────────────
     // `?` com falha: vein em execucao e pedido de saida antecipada
@@ -7416,6 +7434,14 @@ namespace interpreter {
     vein execute_stmt(id: stone) -> stone {
         forge kind = nk(id);
         if (id < 0) { return EXEC_OK; }
+        if (_run_budget_hit) { return EXEC_RETURN; }
+        if (_run_budget > 0) {
+            _run_steps++;
+            if (_run_steps > _run_budget) {
+                _run_budget_hit = true;
+                return EXEC_RETURN;
+            }
+        }
         // ofs fossil: conta o passo (e para nele no replay com --to/--back)
         if (_fs_on) { fs_step(id); }
         if (kind == NK_RETURN) { return exec_return(id); }
@@ -10768,6 +10794,8 @@ namespace interpreter {
     }
 
     vein run(root_id: stone) -> stone {
+        _run_steps = 0;
+        _run_budget_hit = false;
         _rk = VAL_VOID;
         _rt = "void";
         _ri = 0;
