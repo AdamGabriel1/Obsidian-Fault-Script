@@ -1,0 +1,71 @@
+name: bench-historico
+
+# A cada commit em main: compila o ofs a partir do código-fonte, mede a suíte
+# do ofsbench e acrescenta o resultado ao historico.json do branch bench-historico.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bench-historico
+  cancel-in-progress: false
+
+jobs:
+  medir:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout da linguagem
+        uses: actions/checkout@v4
+        with:
+          path: linguagem
+
+      - name: Checkout do ofsbench
+        uses: actions/checkout@v4
+        with:
+          repository: AdamGabriel1/ofsbench
+          path: ofsbench
+
+      - name: Checkout do historico
+        uses: actions/checkout@v4
+        with:
+          ref: bench-historico
+          path: hist
+
+      - name: Compilar ofs a partir do código-fonte
+        working-directory: linguagem
+        run: |
+          mkdir -p selfhost
+          LLVM_IR_FLAGS=()
+          clang --version | grep -Eq 'version 14\.|clang-1400\.' && LLVM_IR_FLAGS=(-mllvm -opaque-pointers)
+          cp ofs/dist/magma.ll selfhost/magma.ll
+          clang -Wno-override-module "${LLVM_IR_FLAGS[@]}" -O2 -c selfhost/magma.ll -o selfhost/magma.o
+          clang -Wno-override-module "${LLVM_IR_FLAGS[@]}" -Wl,--allow-multiple-definition -no-pie -rdynamic -O2 ofs/dist/ofscc.ll selfhost/magma.o -lm -o selfhost/ofscc
+          sed 's/__OFS_VERSION__/ci/g' src/packaging/linux/ofs > selfhost/ofs
+          cp src/packaging/linux/ir_hoist.awk selfhost/ir_hoist.awk
+          chmod +x selfhost/ofs selfhost/ofscc
+          selfhost/ofs version
+
+      - name: Medir a suíte do ofsbench
+        env:
+          OFS_STDLIB: ${{ github.workspace }}/linguagem/ofs/stdlib
+        run: |
+          node ofsbench/ofsbench.js medir --ofs "$GITHUB_WORKSPACE/linguagem/selfhost/ofs" --runs 5 --saida "$RUNNER_TEMP/resultados.json"
+
+      - name: Acrescentar ao historico.json e publicar no branch
+        run: |
+          python3 ofsbench/historico.py --autoteste
+          data="$(git -C linguagem log -1 --format=%cI)"
+          python3 ofsbench/historico.py "$RUNNER_TEMP/resultados.json" hist/historico.json --commit "$(git -C linguagem rev-parse HEAD)" --data "$data"
+          cd hist
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add historico.json
+          git diff --cached --quiet && { echo "sem mudanças"; exit 0; }
+          git commit -q -m "bench: medição de ${GITHUB_SHA::7} [skip ci]"
+          git push -q origin HEAD:bench-historico
