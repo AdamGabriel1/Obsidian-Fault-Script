@@ -1,4 +1,26 @@
 {
  "esquema": "ofs-historico/1",
- "entradas": []
+ "entradas": [
+  {
+   "commit": "ba5d3abce010d36bf4800c91fc5a95e49149b907",
+   "data": "2026-12-16T14:04:49-04:00",
+   "ofs": "ofs ci",
+   "runs": 5,
+   "programas": {
+    "collections.ofs": 39.149,
+    "factorial.ofs": 40.433,
+    "fizzbuzz.ofs": 39.077,
+    "hello.ofs": 39.41,
+    "math_ops.ofs": 40.442,
+    "recursion.ofs": 39.393,
+    "small_ints.ofs": 39.041,
+    "string_ops.ofs": 39.141,
+    "structs.ofs": 39.307,
+    "type_cast.ofs": 38.83,
+    "variables.ofs": 39.156,
+    "while_loop.ofs": 39.352
+   },
+   "total_ms": 472.731
+  }
+ ]
 }
