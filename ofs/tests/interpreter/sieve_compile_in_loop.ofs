@@ -1,0 +1,15 @@
+// sieve.compile dentro de laco quente (uso que antes vazava um Re por volta e
+// caia no nativo com cache quente). Agora o mesmo padrao devolve o mesmo handle.
+attach {sieve}
+
+core main() {
+    forge i: stone = 0;
+    forge total: stone = 0;
+    while (i < 3000) {
+        forge h = sieve.compile(",\\s*");
+        forge partes = sieve.split(h, "a, b,c");
+        total = total + ofs_array_len(partes);
+        i++;
+    }
+    echo(total);
+}

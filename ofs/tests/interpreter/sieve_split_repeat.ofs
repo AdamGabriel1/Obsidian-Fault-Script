@@ -1,0 +1,14 @@
+// sieve.split repetido num laco quente (o handle guarda Re com campos Array)
+attach {sieve}
+
+core main() {
+    forge h = sieve.compile(",\\s*");
+    forge i: stone = 0;
+    forge total: stone = 0;
+    while (i < 3000) {
+        forge partes = sieve.split(h, "a, b,c");
+        total = total + ofs_array_len(partes);
+        i++;
+    }
+    echo(total);
+}
