@@ -26,7 +26,9 @@
 // Latin-1/Latin Extended-A (letras acentuadas). Sem backreferences, lookaround
 // ou `\b`: pedir um desses da erro de compilacao.
 //
-// Limites: 1000 para o maior `{m,n}`, 200000 instrucoes por padrao.
+// Limites: 1000 para o maior `{m,n}`, 200000 instrucoes por padrao. Cada padrao
+// distinto fica guardado ate o fim do programa (nao ha liberacao): compile uma
+// vez, fora do laco. Repetir o mesmo padrao devolve o mesmo handle (sem crescer).
 
 attach {strbuf}
 attach {utf8}
@@ -112,6 +114,7 @@ monolith Thr {
 
 forge regs: Array<Re> = [];
 forge _crack: obsidian = "";
+forge _pats: Array<obsidian> = []; // padrao de cada handle de regs (mesmo indice)
 
 namespace sieve {
 
@@ -719,6 +722,14 @@ namespace sieve {
 
     // Compila o padrao. Devolve o handle, ou -1 com o erro em crack().
     vein compile(pat: obsidian) -> stone {
+        forge k = 0;
+        while (k < ofs_array_len(_pats)) {
+            if (ofs_str_eq(ofs_array_get(_pats, k), pat)) {
+                _crack = "";
+                return k;
+            }
+            k++;
+        }
         forge rx: Rx;
         rx.pat = pat;
         rx.plen = ofs_str_len(pat);
@@ -812,6 +823,7 @@ namespace sieve {
         re.st = [0, 0, 0];
         re.subj = [""];
         ofs_array_push(regs, re);
+        ofs_array_push(_pats, pat);
         _crack = "";
         return ofs_array_len(regs) - 1;
     }
