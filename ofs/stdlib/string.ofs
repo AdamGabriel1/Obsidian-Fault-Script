@@ -22,3 +22,27 @@ vein starts_with_char(s: obsidian, c: stone) -> bool {
 vein is_empty(s: obsidian) -> bool {
     return ofs_str_len(s) == 0;
 }
+
+// Ordem lexicografica por byte (sem libc): <0, 0 ou >0. Os operadores < > <= >= nao
+// aceitam texto no typeck; use str_lt/str_le/str_gt/str_ge (ou str_cmp) no lugar.
+// shortcut: comparacao byte a byte em OFS (sem strcmp), para nao depender de extern
+// duplicado entre modulos; comparacao de texto e por C-string (NUL corta).
+vein str_cmp(a: obsidian, b: obsidian) -> stone {
+    forge na = ofs_str_len(a);
+    forge nb = ofs_str_len(b);
+    forge n = na;
+    if (nb < n) { n = nb; }
+    forge i = 0;
+    while (i < n) {
+        forge ca = ofs_str_char_at(a, i);
+        forge cb = ofs_str_char_at(b, i);
+        if (ca != cb) { return ca - cb; }
+        i++;
+    }
+    return na - nb;
+}
+
+vein str_lt(a: obsidian, b: obsidian) -> bool { return str_cmp(a, b) < 0; }
+vein str_le(a: obsidian, b: obsidian) -> bool { return str_cmp(a, b) <= 0; }
+vein str_gt(a: obsidian, b: obsidian) -> bool { return str_cmp(a, b) > 0; }
+vein str_ge(a: obsidian, b: obsidian) -> bool { return str_cmp(a, b) >= 0; }
