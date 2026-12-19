@@ -22,3 +22,8 @@ vein starts_with_char(s: obsidian, c: stone) -> bool {
 vein is_empty(s: obsidian) -> bool {
     return ofs_str_len(s) == 0;
 }
+
+// Equivalente a ofs_array_push_str (nao existe): ofs_array_push ja aceita obsidian.
+vein array_push_str(a: Array<obsidian>, s: obsidian) -> void {
+    ofs_array_push(a, s);
+}
