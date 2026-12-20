@@ -470,6 +470,7 @@ vein android_event(ev: stone) -> void {
         oal.content_cache = (_prop("debug.ofs.cc") != "0");
         _base_dpi = _oal_android_density();
         oal.set_density(_base_dpi);
+        oal.debug_logs = (_prop("debug.ofs.oal") == "1");
         oal.start("/system/fonts/Roboto-Regular.ttf", "/system/fonts/Roboto-Bold.ttf", "/system/fonts/DroidSans.ttf");
         oal.log("oal: dpi " + ofs_stone_to_obsidian(oal.density_dpi) + " dados " + android.internal_data_path());
         return;

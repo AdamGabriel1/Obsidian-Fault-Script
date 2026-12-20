@@ -1346,10 +1346,10 @@ namespace ttf {
 
     // Corta o texto para caber em max_w px, terminando com reticencias.
     vein ellipsize(font: stone, size: stone, text: obsidian, max_w: stone) -> obsidian {
-        if (width(font, size, text) <= max_w) { return text; }
+        if (font < 0) { return text; }
         forge dots = "…";
-        forge dw = width64(font, size, dots);
-        forge limit = max_w * 64 - dw;
+        forge max64 = max_w * 64;
+        forge limit = max64 - width64(font, size, dots);
         forge n = ofs_str_len(text);
         forge i = 0;
         forge pen = 0;
@@ -1357,12 +1357,12 @@ namespace ttf {
         while (i < n) {
             forge cp = decode(text, i, n);
             forge gg = _resolve(font, cp);
-            forge adv = advance64(_rf, gg, size);
-            if (pen + adv > limit) { break; }
-            pen = pen + adv;
+            pen = pen + advance64(_rf, gg, size);
+            if (pen > max64) { break; }
             i = i + _u8_len;
-            cut = i;
+            if (pen <= limit) { cut = i; }
         }
+        if (i >= n) { return text; }
         return ofs_str_substr(text, 0, cut) + dots;
     }
 

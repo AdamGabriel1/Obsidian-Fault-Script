@@ -995,7 +995,8 @@ vein semi_fix() -> void {
     while (i < n) {
         forge xl = parser.semi_line(i);
         forge f = ast_src_file(xl);
-        if (ofs_str_len(f) > 0) {
+        // O código gerado aponta para o .oal apenas para fins de diagnóstico.
+        if (ofs_str_len(f) > 0 && !oal_is_iface(f)) {
             forge fi = -1;
             forge j = 0;
             while (j < ofs_array_len(files)) {

@@ -354,6 +354,12 @@ namespace oal {
 
     vein log(text: obsidian) -> void { oal_backend_log(text); }
 
+    forge debug_logs: bool = false;
+
+    vein debug_log(text: obsidian) -> void {
+        if (debug_logs) { log(text); }
+    }
+
     vein _canvas() -> Canvas {
         forge cv: Canvas;
         cv.width = width;
@@ -2549,6 +2555,15 @@ namespace oal {
     }
 
     // Chamado pelo backend no inicio de cada quadro.
+    forge _idle_frame_interval: stone = 0;
+    forge _idle_frame_next: stone = 0;
+
+    // ON_FRAME periódico para relógios da interface em repouso, sem pedir redesenho.
+    vein set_idle_frame_interval(ms: stone) -> void {
+        _idle_frame_interval = ms;
+        _idle_frame_next = now_ms + ms;
+    }
+
     vein frame(t_ms: stone) -> void {
         now_ms = t_ms;
         if (ofs_str_len(_toast_text) > 0 && now_ms >= _toast_until) {
@@ -2570,7 +2585,10 @@ namespace oal {
             }
             oal_backend_request_frame();
         }
-        if (animating) { oal_app_event(ON_FRAME); }
+        if (animating || (_idle_frame_interval > 0 && now_ms >= _idle_frame_next)) {
+            _idle_frame_next = now_ms + _idle_frame_interval;
+            oal_app_event(ON_FRAME);
+        }
     }
 
     // "Segurar": dispara a acao longa do no sob o dedo depois de LONG_MS parado.
@@ -5430,6 +5448,7 @@ namespace oal {
             if (k == K_TABLE) {
                 forge tt = ofs_array_get(_item, node);
                 forge dyt = y - ofs_array_get(_f_y, fi);
+                _set_st(_tb_end, tt, 0);
                 _set_st(_tb_top, tt, ofs_array_get(_f_scroll, fi) - dyt);
                 _tb_clamp(tt);
                 redraw();
@@ -5535,7 +5554,7 @@ namespace oal {
         }
         forge a = ofs_array_get(_act, target);
         forge it = ofs_array_get(_item, target);
-        log("oal: acao " + ofs_stone_to_obsidian(a) + " item " + ofs_stone_to_obsidian(it));
+        if (debug_logs) { log("oal: acao " + ofs_stone_to_obsidian(a) + " item " + ofs_stone_to_obsidian(it)); }
         oal_app_action(a, it);
     }
 
@@ -5559,6 +5578,12 @@ namespace oal {
     vein touch_move(x: stone, y: stone) -> void { touch_move_id(0, x, y); }
     vein touch_up(x: stone, y: stone) -> void { touch_up_id(0, x, y); }
 
+    vein wheel_at(x: stone, y: stone, dy: stone) -> void {
+        _ptr_x = x;
+        _ptr_y = y;
+        wheel(dy);
+    }
+
     vein wheel(dy: stone) -> void {
         if (_sel_open >= 0) {
             forge scnt = oal_app_tcount(_sel_open);
@@ -5578,6 +5603,8 @@ namespace oal {
             forge hk = ofs_array_get(_k, hn);
             if (hk == K_TABLE) {
                 forge ht = ofs_array_get(_item, hn);
+                // O console só volta a seguir o fim quando a rolagem chega lá.
+                _set_st(_tb_end, ht, 0);
                 _set_st(_tb_top, ht, _arr_get(_tb_top, ht, 0) + dy);
                 _tb_clamp(ht);
                 _redraw_press();
@@ -5841,7 +5868,11 @@ namespace oal {
         _set_st(_tb_act, tid, act);
         _set_st(_tb_sel, tid, sel);
         _tc_cur = tid;
-        forge id = _push_node(K_TABLE, oll.OLL_LABEL, "", dp(h_dp));
+        // Altura -1: usa o espaço restante, como um frame fill.
+        forge h = dp(h_dp);
+        if (h_dp == -1) { h = 1; }
+        forge id = _push_node(K_TABLE, oll.OLL_LABEL, "", h);
+        if (h_dp == -1) { ofs_array_push(_frame_rest, id); }
         ofs_array_set(_item, id, tid);
         ofs_array_set(_act, id, -2);
         if (w_dp > 0) { _set_w(id, dp(w_dp)); }

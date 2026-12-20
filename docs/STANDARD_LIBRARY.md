@@ -105,6 +105,31 @@ core main() {
 
 Declaração de constantes de controle ANSI e utilitários para formatação de texto colorido em emuladores de terminal compatíveis.
 
+### `wasm.ofs`
+
+Camada OFS para saída, relógio, aleatoriedade e encerramento em módulos WebAssembly:
+
+- `wasm.write(texto)` e `wasm.println(texto)`: escrevem em stdout.
+- `wasm.write_err(texto)` e `wasm.error(texto)`: escrevem em stderr.
+- `wasm.now_ms()`: tempo em milissegundos desde o epoch Unix.
+- `wasm.random()`: valor pseudoaleatório no intervalo `[0, 1)`.
+- `wasm.exit(codigo)`: encerra a execução pelo host.
+
+```ofs
+claim rift
+attach {wasm}
+
+core main() {
+    wasm.println("OFS dentro do WebAssembly");
+    wasm.error("mensagem de diagnóstico");
+}
+```
+
+O módulo é implementado em OFS e importa `env.js_write`, `env.js_write_err`,
+`env.js_exit`, `env.agora` e `env.aleatorio`. O host precisa fornecer esses
+imports. `wasm.ofs` define essa API de host; a geração e a linkedição do `.wasm`
+continuam sendo responsabilidade do fluxo de compilação/host.
+
 ---
 
 ### `sort.ofs`
@@ -244,6 +269,27 @@ core main() {
 ```
 
 Funciona igual no `ofs build` e no `ofs run` (teste `sieve_basic`).
+
+### `regex.ofs`
+
+Fachada de nomes curtos sobre `sieve`, para projetos que preferem o nome convencional `regex`. Mantém o mesmo motor, sintaxe, semântica UTF-8, limites e registro global de handles documentados acima. `attach {sieve}` continua disponível para acessar diretamente a API completa.
+
+- `regex.compile(padrao)`, `regex.crack()`: compilação e mensagem do último erro.
+- `regex.test(re, texto)`: testa se há ocorrência.
+- `regex.find(re, texto)` / `regex.find_from(re, texto, inicio)`: posição inicial em bytes ou `-1`.
+- `regex.match_end(re)` / `regex.group(re, n)`: fim exclusivo e grupo do último casamento.
+- `regex.find_all(re, texto)`, `regex.replace(re, texto, substituto)`, `regex.split(re, texto)`: operações em lote.
+
+```ofs
+attach {regex}
+
+core main() {
+    fog re = regex.compile("(\\d+)-(\\d+)");
+    if (regex.test(re, "tel 12-34")) {
+        echo(regex.group(re, 2));  // 34
+    }
+}
+```
 
 ### `utf8.ofs`
 

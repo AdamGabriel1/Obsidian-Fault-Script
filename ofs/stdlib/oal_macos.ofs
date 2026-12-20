@@ -13,6 +13,7 @@
 claim rift
 
 attach {ofswin}
+attach {process}
 attach {F:oal_runtime.ofs}
 attach {xenolith:unistd.h}
 
@@ -81,6 +82,7 @@ namespace oal_macos {
         // fonte: OAL_FONT/OAL_FONT_BOLD, senao Inter instalada pelo usuario, senao Arial
         forge f_reg = _oal_font("OAL_FONT", "/Library/Fonts/Inter-Regular.ttf", "/System/Library/Fonts/Supplemental/Arial.ttf", "/System/Library/Fonts/Supplemental/Arial.ttf", "/System/Library/Fonts/Supplemental/Arial.ttf");
         forge f_bold = _oal_font("OAL_FONT_BOLD", "/Library/Fonts/Inter-SemiBold.ttf", "/System/Library/Fonts/Supplemental/Arial Bold.ttf", "/System/Library/Fonts/Supplemental/Arial Bold.ttf", "/System/Library/Fonts/Supplemental/Arial Bold.ttf");
+        oal.debug_logs = (env.get("OFS_OAL_DEBUG") == "1");
         oal.start(f_reg, f_bold, "/System/Library/Fonts/Supplemental/Arial.ttf");
         oal.resize(ofswin.width() * s, ofswin.height() * s);
         forge shot = getenv("OAL_SHOT");
@@ -111,7 +113,7 @@ namespace oal_macos {
                 if (ev == ofswin.EV_MOUSE_DOWN && ofswin.ev_button == 1) { oal.touch_down(ofswin.ev_x * s, ofswin.ev_y * s); }
                 if (ev == ofswin.EV_MOUSE_MOVE) { oal.touch_move(ofswin.ev_x * s, ofswin.ev_y * s); }
                 if (ev == ofswin.EV_MOUSE_UP && ofswin.ev_button == 1) { oal.touch_up(ofswin.ev_x * s, ofswin.ev_y * s); }
-                if (ev == ofswin.EV_WHEEL) { oal.wheel(ofswin.ev_button * oal.dp(48)); }
+                if (ev == ofswin.EV_WHEEL) { oal.wheel_at(ofswin.ev_x * s, ofswin.ev_y * s, ofswin.ev_button * oal.dp(48)); }
                 if (ev == ofswin.EV_KEY) {
                     forge k = ofswin.ev_key;
                     // a OAL consome a tecla (atalhos, menus, tabela, editor, campo com foco); senao, voltar/girar
