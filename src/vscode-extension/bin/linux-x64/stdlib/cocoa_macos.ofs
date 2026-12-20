@@ -17,7 +17,7 @@
 //     endereco para `vein(...)`, dentro de abyss), como o desktop_windows faz com
 //     GetProcAddress. So ha argumentos inteiros, ponteiros, `obsidian` e `crystal`.
 //   - Structs (NSRect, NSPoint) nao cruzam a fronteira por valor: a janela e criada
-//     por NSInvocation, e posicao/tamanho saem de NSValue (valueForKey:/getValue:).
+//     por NSInvocation, e posicao/tamanho saem de NSValue (valueForKey:/getValue:size:).
 //     Motivo: a ABI de struct por valor do Rift vale para `extern`/`rift vein`
 //     declarados pelo nome (llvmgen, cabi_has_c). objc_msgSend e chamado pelo
 //     endereco de dlsym (cast para `vein(...)`), que nao passa por essa ABI.
@@ -110,7 +110,9 @@ namespace cocoa_macos {
     forge _s_loc: stone = 0;     // NSString "locationInWindow"
     forge _s_frame: stone = 0;   // NSString "frame"
     // buffers de memoria crua (alocados uma vez)
-    forge _vb: *stone = null;    // 16 bytes: NSPoint/NSRect lidos por getValue:
+    // O mesmo buffer recebe NSPoint (x, y) e NSRect (x, y, largura, altura).
+    forge _rect_bytes: stone = 32;  // quatro doubles em arm64 e x86_64
+    forge _vb: *stone = null;
     forge _ts: *stone = null;    // timespec (2 x i64)
     forge _txt: stone = 0;       // 64 bytes: texto da ultima tecla (ev_text), sem malloc por tecla
 
@@ -138,7 +140,7 @@ namespace cocoa_macos {
         _p_clsof = dlsym(objc, "object_getClass");
         if (_p_send == 0 || _p_getcls == 0 || _p_selreg == 0 || _p_cgcs == 0) { return false; }
         if (_p_cgimg == 0 || _p_cgprov == 0 || _p_cfdata == 0 || _p_cfrel == 0) { return false; }
-        if (_vb == null) { _vb = ofs_alloc(16); }
+        if (_vb == null) { _vb = ofs_alloc(_rect_bytes); }
         if (_ts == null) { _ts = ofs_alloc(16); }
         _ready = true;
         return true;
@@ -225,7 +227,7 @@ namespace cocoa_macos {
     // Le origem e tamanho (NSRect) ou so a origem (NSPoint) de um objeto via NSValue
     abyss vein _read_frame(obj: stone) -> void {
         forge v = _send1(obj, _sel("valueForKey:"), _s_frame);
-        _send1(v, _sel("getValue:"), _vb as stone);
+        _send2(v, _sel("getValue:size:"), _vb as stone, _rect_bytes);
         _fw = _get_f64(_vb, 2) as stone;
         _fh = _get_f64(_vb, 3) as stone;
     }
@@ -234,7 +236,7 @@ namespace cocoa_macos {
     // um redimensionamento _h so muda no poll ocioso (EV_RESIZE).
     abyss vein _read_loc(e: stone) -> void {
         forge v = _send1(e, _sel("valueForKey:"), _s_loc);
-        _send1(v, _sel("getValue:"), _vb as stone);
+        _send2(v, _sel("getValue:size:"), _vb as stone, 16);
         forge x = _get_f64(_vb, 0);
         forge y = _get_f64(_vb, 1);
         _read_frame(_view);
@@ -316,7 +318,7 @@ namespace cocoa_macos {
         forge inv = _send1(_cls("NSInvocation"), _sel("invocationWithMethodSignature:"), sig);
         _send1(inv, _sel("setTarget:"), alloc);
         _send1(inv, _sel("setSelector:"), init_sel);
-        forge rect = ofs_alloc(32);
+        forge rect = ofs_alloc(_rect_bytes);
         _put_f64(rect, 0, 60.0);
         _put_f64(rect, 1, 40.0);
         _put_f64(rect, 2, w as crystal);

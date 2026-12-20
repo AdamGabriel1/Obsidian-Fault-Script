@@ -117,6 +117,15 @@ vein node_val_of(id: stone) -> obsidian {
 // `*p` volatil (fault_vload/fault_vstore): o llvmgen emite load/store volatile
 forge _volatile_nodes: Array<stone> = [];
 
+// Reinitialize parser/compiler state before compiling an independent source
+// string in a long-running host process (for example, a browser page script).
+vein ast_reset() -> void {
+    _node_pool = [];
+    _volatile_nodes = [];
+    ast_srcmap_reset();
+    _mod_cap_cast = false;
+}
+
 vein ast_mark_volatile(id: stone) -> void {
     ofs_array_push(_volatile_nodes, id);
 }

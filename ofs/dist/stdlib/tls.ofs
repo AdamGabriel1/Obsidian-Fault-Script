@@ -163,16 +163,23 @@ namespace tls {
         }
     }
 
-    vein recv_all(ssl: *stone) -> *stone {
+    vein recv_all(ssl: *stone, max_bytes: stone = 0) -> *stone {
         if (ssl == null || _p_ssl_read == 0) { last_len = 0; return null; }
         abyss {
             forge f_rd = _p_ssl_read as vein(*stone, obsidian, stone) -> stone;
+            // Reserve um byte a mais para distinguir limite exato de excesso.
             forge cap = 65536;
+            forge ceiling = 0;
+            if (max_bytes > 0 && max_bytes < 9223372036854775807) {
+                ceiling = max_bytes + 1;
+                if (cap > ceiling) { cap = ceiling; }
+            }
             forge buf: *stone = ofs_alloc(cap + 1);
             forge len = 0;
             while (true) {
-                if (cap - len < 16384) {
+                if (cap - len < 16384 && (ceiling == 0 || cap < ceiling)) {
                     forge ncap = cap * 2;
+                    if (ceiling > 0 && ncap > ceiling) { ncap = ceiling; }
                     forge nb: *stone = ofs_alloc(ncap + 1);
                     memcpy(nb, buf, len);
                     ofs_free(buf);
@@ -182,6 +189,11 @@ namespace tls {
                 forge n = f_rd(ssl, (((buf as stone) + len) as obsidian), cap - len);
                 if (n <= 0) { break; }
                 len = len + n;
+                if (ceiling > 0 && len >= ceiling) {
+                    ofs_free(buf);
+                    last_len = -1;
+                    return null;
+                }
             }
             forge term: *u8 = ((buf as stone) + len) as *u8;
             *term = 0 as u8;

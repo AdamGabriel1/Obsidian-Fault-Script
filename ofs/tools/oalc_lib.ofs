@@ -2992,7 +2992,7 @@ vein oalc_gerar(input: obsidian, source: obsidian, target: obsidian, tree_path: 
         u++;
     }
     o = o + "\nvein oal_app_init() -> void {\n";
-    o = o + "    oal.log(\"OAL: " + wl_replace(_app_name, "\"", "\\\"") + " (" + _app_pkg + ")\")\n";
+    o = o + "    oal.debug_log(\"OAL: " + wl_replace(_app_name, "\"", "\\\"") + " (" + _app_pkg + ")\")\n";
     if (!ofs_str_eq(_theme_name, "")) { o = o + "    oal.set_ol_theme(\"" + _theme_name + "\")\n"; }
     // row com largura natural so no app desktop (bloco desktop); o Moon/Android continua esticando
     if (_desk_on && _target_desk) { o = o + "    oal.row_natural = true\n"; }

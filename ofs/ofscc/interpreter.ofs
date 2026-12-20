@@ -275,6 +275,24 @@ forge COL_S: stone = 32;
 forge COL_REF: stone = 64;
 
 namespace interpreter {
+    // Limite cooperativo de statements por interpretacao. O runtime embutido
+    // pode definir um teto para codigo nao confiavel antes de chamar run();
+    // zero mantem o comportamento sem limite do `ofs run` convencional.
+    forge _run_budget: stone = 0;
+    forge _run_steps: stone = 0;
+    forge _run_budget_hit: bool = false;
+
+    vein set_run_budget(limit: stone) -> void {
+        _run_budget = limit;
+        if (_run_budget < 0) { _run_budget = 0; }
+        _run_steps = 0;
+        _run_budget_hit = false;
+    }
+
+    vein run_budget_hit() -> bool {
+        return _run_budget_hit;
+    }
+
 
     // ── Global Interpreter State ──────────────────────────────────────────
     // `?` com falha: vein em execucao e pedido de saida antecipada
@@ -7428,6 +7446,14 @@ namespace interpreter {
     vein execute_stmt(id: stone) -> stone {
         forge kind = nk(id);
         if (id < 0) { return EXEC_OK; }
+        if (_run_budget_hit) { return EXEC_RETURN; }
+        if (_run_budget > 0) {
+            _run_steps++;
+            if (_run_steps > _run_budget) {
+                _run_budget_hit = true;
+                return EXEC_RETURN;
+            }
+        }
         // ofs fossil: conta o passo (e para nele no replay com --to/--back)
         if (_fs_on) { fs_step(id); }
         if (kind == NK_RETURN) { return exec_return(id); }
@@ -10779,7 +10805,11 @@ namespace interpreter {
         if (_fs_nav) { fs_end(code); }
     }
 
-    vein run(root_id: stone) -> stone {
+    // Hosts podem escolher uma vein sem argumentos como ponto de entrada.
+    // Sem nome explicito, conserva a resolucao de main do comando ofs run.
+    vein run(root_id: stone, requested_entry: obsidian = "") -> stone {
+        _run_steps = 0;
+        _run_budget_hit = false;
         _rk = VAL_VOID;
         _rt = "void";
         _ri = 0;
@@ -10982,26 +11012,34 @@ namespace interpreter {
 
         _cr_started = true;
 
-        // Locate main entry point
-        forge main_node_id = find_function("main");
-        if (main_node_id < 0) {
-            forge k = 0;
-            while (k < nx_len(root_id)) {
-                forge top_id = nx_at(root_id, k);
-                if (nk(top_id) == NK_CORE_DECL) {
-                    main_node_id = top_id;
-                    break;
+        forge entry_id: stone = -1;
+        if (ofs_str_len(requested_entry) > 0) {
+            entry_id = find_function(requested_entry);
+            if (entry_id < 0 || nx_len(nc0(entry_id)) != 0) {
+                cr_finish();
+                return 1;
+            }
+        } else {
+            entry_id = find_function("main");
+            if (entry_id < 0) {
+                forge k = 0;
+                while (k < nx_len(root_id)) {
+                    forge top_id = nx_at(root_id, k);
+                    if (nk(top_id) == NK_CORE_DECL) {
+                        entry_id = top_id;
+                        break;
+                    }
+                    k++;
                 }
-                k++;
+            }
+            if (entry_id < 0) {
+                echo("Interpreter error: entry point 'core main()' or 'vein main()' not found");
+                cr_finish();
+                return 1;
             }
         }
 
-        if (main_node_id < 0) {
-            echo("Interpreter error: entry point 'core main()' or 'vein main()' not found");
-            return 1;
-        }
-
-        call_function(nval(main_node_id), 0, 0);
+        call_function(nval(entry_id), 0, 0);
         // plume sem join(): roda no fim do programa (o nativo nao espera as
         // threads que ficaram sem join; ver LANGUAGE_REFERENCE)
         if (!_throw_pending) {

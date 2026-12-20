@@ -105,6 +105,31 @@ core main() {
 
 Declaración de constantes de control ANSI y utilidades para dar formato a texto con colores en emuladores de terminal compatibles.
 
+### `wasm.ofs`
+
+Capa OFS para salida, reloj, aleatoriedad y finalización en módulos WebAssembly:
+
+- `wasm.write(texto)` y `wasm.println(texto)`: escriben en stdout.
+- `wasm.write_err(texto)` y `wasm.error(texto)`: escriben en stderr.
+- `wasm.now_ms()`: milisegundos desde el epoch Unix.
+- `wasm.random()`: valor pseudoaleatorio en `[0, 1)`.
+- `wasm.exit(codigo)`: termina la ejecución a través del host.
+
+```ofs
+claim rift
+attach {wasm}
+
+core main() {
+    wasm.println("OFS dentro de WebAssembly");
+    wasm.error("mensaje de diagnóstico");
+}
+```
+
+El módulo está implementado en OFS e importa `env.js_write`, `env.js_write_err`,
+`env.js_exit`, `env.agora` y `env.aleatorio`. El host debe proporcionar estos
+imports. `wasm.ofs` define la API del host; generar y enlazar el `.wasm` sigue
+siendo responsabilidad del flujo de compilación y del host.
+
 ---
 
 ### `sort.ofs`
@@ -244,6 +269,27 @@ core main() {
 ```
 
 Funciona igual en `ofs build` y `ofs run` (prueba `sieve_basic`).
+
+### `regex.ofs`
+
+Fachada de nombres cortos sobre `sieve`, para proyectos que prefieren el nombre convencional `regex`. Usa el mismo motor, sintaxis, comportamiento UTF-8, límites y registro global de handles documentados arriba. Usa `attach {sieve}` para acceder directamente a la API completa.
+
+- `regex.compile(patron)`, `regex.crack()`: compilar y leer el último mensaje de error.
+- `regex.test(re, texto)`: comprobar si existe una coincidencia.
+- `regex.find(re, texto)` / `regex.find_from(re, texto, inicio)`: posición inicial en bytes o `-1`.
+- `regex.match_end(re)` / `regex.group(re, n)`: fin exclusivo y grupo de la última coincidencia.
+- `regex.find_all(re, texto)`, `regex.replace(re, texto, reemplazo)`, `regex.split(re, texto)`: operaciones en lote.
+
+```ofs
+attach {regex}
+
+core main() {
+    fog re = regex.compile("(\\d+)-(\\d+)");
+    if (regex.test(re, "tel 12-34")) {
+        echo(regex.group(re, 2));  // 34
+    }
+}
+```
 
 ### `utf8.ofs`
 
