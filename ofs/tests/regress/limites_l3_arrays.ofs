@@ -1,0 +1,15 @@
+// L3: len/push de array sao builtins (ofs_array_len, ofs_array_push), sem extern.
+// Strings: ofs_array_push ja aceita obsidian; array_push_str e o helper da stdlib.
+attach {string}
+core main() {
+    forge xs: Array<stone> = [];
+    ofs_array_push(xs, 4);
+    ofs_array_push(xs, 9);
+    echo(ofs_array_len(xs));
+    echo(xs[1]);
+    forge names: Array<obsidian> = [];
+    array_push_str(names, "ana");
+    ofs_array_push(names, "bia");
+    echo(ofs_array_len(names));
+    echo(names[1]);
+}

@@ -1,0 +1,7 @@
+// L3: io_putchar ligado na stdlib (sem FFI do programa).
+attach {io}
+core main() {
+    io_putchar(72);
+    io_putchar(105);
+    io_putchar(10);
+}

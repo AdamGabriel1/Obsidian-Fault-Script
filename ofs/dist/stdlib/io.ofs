@@ -1,3 +1,5 @@
+claim rift
+
 // OFS Standard Library — I/O Module
 // Input/Output utility functions
 
@@ -190,3 +192,17 @@ vein print_separator(ch: obsidian, count: stone) {
 vein print_header(title: obsidian) {
     echo("=== " + title + " ===");
 }
+
+// ---------------------------------------------------------------
+// Caracteres: getchar/putchar da libc, ja ligados. Nomes io_getchar/io_putchar
+// (nao getchar/putchar: um vein com o nome do simbolo C faria a ponte chamar a si mesmo).
+//
+//   io_putchar(65)          // escreve 'A'
+//   forge c = io_getchar(); // um byte da entrada, ou -1 no fim (EOF)
+// ---------------------------------------------------------------
+
+rift vein _io_getchar() -> i32 bind "getchar" abi c
+rift vein _io_putchar(c: i32) -> i32 bind "putchar" abi c
+
+vein io_getchar() -> stone { return _io_getchar() as stone; }
+vein io_putchar(c: stone) -> stone { return _io_putchar(c as i32) as stone; }

@@ -1,0 +1,100 @@
+// Teste: comparacao de texto (str_lt/le/gt/ge, ordem em lista) e bytes crus
+// com NUL (fs.bytes_*, fs.read_bytes, fs.write_bytes). Saida: uma linha "ok ..." por
+// verificacao; qualquer falha imprime "FAIL ..." e sai com 1.
+attach {string}
+attach {fs}
+
+vein check(label: obsidian, ok: bool) -> void {
+    if (!ok) {
+        echo("FAIL " + label);
+        exit(1);
+    }
+    echo("ok " + label);
+}
+
+core main() {
+    check("lt abc<abd", str_lt("abc", "abd"));
+    check("lt abd>abc", !str_lt("abd", "abc"));
+    check("lt prefixo", str_lt("ab", "abc"));
+    check("lt sufixo", !str_lt("abc", "ab"));
+    check("lt vazio", str_lt("", "a"));
+    check("lt igual", !str_lt("a", "a"));
+    check("le igual", str_le("a", "a"));
+    check("le menor", str_le("a", "b"));
+    check("gt b>a", str_gt("b", "a"));
+    check("gt a>b falso", !str_gt("a", "b"));
+    check("ge igual", str_ge("a", "a"));
+    check("ge maiusc<minusc", !str_ge("A", "a"));
+    check("byte alto", str_gt("é", "z"));
+    check("cmp sinal", str_cmp("a", "b") < 0 && str_cmp("b", "a") > 0 && str_cmp("x", "x") == 0);
+
+    // ordem em lista (insercao com str_gt)
+    forge nomes: Array<obsidian> = ["banana", "apple", "cherry", "app"];
+    forge i = 1;
+    while (i < ofs_array_len(nomes)) {
+        forge atual: obsidian = ofs_array_get(nomes, i);
+        forge j = i;
+        while (j > 0 && str_gt(ofs_array_get(nomes, j - 1), atual)) {
+            ofs_array_set(nomes, j, ofs_array_get(nomes, j - 1));
+            j = j - 1;
+        }
+        ofs_array_set(nomes, j, atual);
+        i++;
+    }
+    check("lista ordenada",
+        ofs_str_eq(ofs_array_get(nomes, 0), "app") &&
+        ofs_str_eq(ofs_array_get(nomes, 1), "apple") &&
+        ofs_str_eq(ofs_array_get(nomes, 2), "banana") &&
+        ofs_str_eq(ofs_array_get(nomes, 3), "cherry"));
+
+    // bytes crus com NUL no meio e no fim
+    forge esperado: Array<stone> = [65, 0, 66, 0, 255, 0, 10];
+    forge b = fs.bytes_new(7);
+    i = 0;
+    while (i < 7) {
+        fs.bytes_set(b, i, ofs_array_get(esperado, i));
+        i++;
+    }
+    check("bytes len", fs.bytes_len(b) == 7);
+    check("bytes get NUL", fs.bytes_get(b, 1) == 0);
+    check("bytes get fora", fs.bytes_get(b, 7) == -1);
+
+    forge dir = fs.temp_dir("ofs-str-bytes");
+    check("temp dir", dir != "");
+    forge caminho = fs.join(dir, "bin.dat");
+    check("write_bytes", fs.write_bytes(caminho, b));
+    check("tamanho em disco", fs.size(caminho) == 7);
+
+    forge lido = fs.read_bytes(caminho);
+    check("read len", fs.bytes_len(lido) == 7);
+    i = 0;
+    forge iguais = true;
+    while (i < 7) {
+        if (fs.bytes_get(lido, i) != ofs_array_get(esperado, i)) { iguais = false; }
+        i++;
+    }
+    check("read bytes identicos", iguais);
+    fs.bytes_release(lido);
+
+    // so NUL, arquivo vazio e arquivo ausente
+    forge zeros = fs.bytes_new(3);
+    fs.write_bytes(caminho, zeros);
+    forge lz = fs.read_bytes(caminho);
+    check("zeros len", fs.bytes_len(lz) == 3 && fs.bytes_get(lz, 2) == 0);
+    fs.bytes_release(lz);
+    fs.bytes_release(zeros);
+
+    forge vazio = fs.bytes_new(0);
+    fs.write_bytes(caminho, vazio);
+    forge lv = fs.read_bytes(caminho);
+    check("vazio len", fs.bytes_len(lv) == 0);
+    fs.bytes_release(lv);
+    fs.bytes_release(vazio);
+
+    forge ausente = fs.read_bytes(fs.join(dir, "nao-existe"));
+    check("ausente len -1", fs.bytes_len(ausente) == -1);
+
+    fs.bytes_release(b);
+    fs.remove_all(dir);
+    echo("todos ok");
+}

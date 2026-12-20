@@ -1,0 +1,27 @@
+ok lt abc<abd
+ok lt abd>abc
+ok lt prefixo
+ok lt sufixo
+ok lt vazio
+ok lt igual
+ok le igual
+ok le menor
+ok gt b>a
+ok gt a>b falso
+ok ge igual
+ok ge maiusc<minusc
+ok byte alto
+ok cmp sinal
+ok lista ordenada
+ok bytes len
+ok bytes get NUL
+ok bytes get fora
+ok temp dir
+ok write_bytes
+ok tamanho em disco
+ok read len
+ok read bytes identicos
+ok zeros len
+ok vazio len
+ok ausente len -1
+todos ok

@@ -1,0 +1,31 @@
+// Regressao de habit sem excecao: despacho dinamico ({dados, vtable}) de um
+// metodo de habit em programa sem nenhuma instrucao de excecao. Sem o fix o
+// IR referencia @__ofs_err_pending sem declarar e o link falha.
+
+habit Forma {
+    vein area(self) -> stone;
+}
+
+monolith Quadrado {
+    lado: stone
+}
+
+impl Forma for Quadrado {
+    vein area(self) -> stone {
+        return self.lado * self.lado;
+    }
+}
+
+vein descrever(f: Forma) -> stone {
+    echo(f.area());
+    return 0;
+}
+
+vein main() -> stone {
+    forge q: Quadrado;
+    q.lado = 4;
+    forge d: Forma = q;
+    echo(d.area());
+    descrever(d);
+    return 0;
+}

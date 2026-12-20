@@ -1,0 +1,45 @@
+// Testes das funcoes de pastas do fs: list, is_dir, is_file, join, mkdir, mkdir_all,
+// rename, remove, remove_all. Usa uma pasta temporaria criada aqui e apagada ao final.
+attach {fs}
+
+vein chk(nome: obsidian, passou: bool) {
+    if (passou) { echo("PASS " + nome); } else { echo("FAIL " + nome); }
+}
+
+core main() {
+    forge base: obsidian = fs.temp_dir("fs-sistema-test");
+    chk("temp_dir cria pasta", base != "" && fs.is_dir(base));
+    if (base == "") { return; }
+
+    chk("join junta com uma barra", fs.join("a", "b") == "a/b" && fs.join("a/", "b") == "a/b" && fs.join("", "b") == "b");
+
+    forge sub = fs.join(base, "sub");
+    chk("mkdir cria pasta", fs.mkdir(sub) && fs.is_dir(sub));
+    chk("mkdir em pasta existente falha", !fs.mkdir(sub));
+    chk("mkdir sem pai falha", !fs.mkdir(fs.join(base, "x/y")));
+    chk("mkdir_all cria caminho inteiro", fs.mkdir_all(fs.join(base, "x/y/z")) && fs.is_dir(fs.join(base, "x/y/z")));
+
+    forge arq = fs.join(base, "a.txt");
+    chk("write cria arquivo", fs.write(arq, "conteudo"));
+    chk("is_file em arquivo", fs.is_file(arq) && !fs.is_dir(arq));
+    chk("is_dir em pasta", fs.is_dir(sub) && !fs.is_file(sub));
+    chk("is_dir em caminho ausente", !fs.is_dir(fs.join(base, "nada")));
+
+    forge nomes = fs.list(base);
+    chk("list traz nomes em ordem", ofs_array_len(nomes) == 3
+        && ofs_array_get(nomes, 0) == "a.txt"
+        && ofs_array_get(nomes, 1) == "sub"
+        && ofs_array_get(nomes, 2) == "x");
+    chk("list de pasta inexistente vazio", ofs_array_len(fs.list(fs.join(base, "nada"))) == 0);
+    chk("walk traz arquivos completos", ofs_array_len(fs.walk(base)) == 1);
+
+    forge novo = fs.join(base, "b.txt");
+    chk("rename troca o nome", fs.rename(arq, novo) && !fs.exists(arq) && fs.read(novo) == "conteudo");
+    chk("rename de ausente falha", !fs.rename(arq, novo));
+
+    chk("remove apaga arquivo", fs.remove(novo) && !fs.exists(novo));
+    chk("remove apaga pasta vazia", fs.remove(fs.join(base, "x/y/z")) && !fs.is_dir(fs.join(base, "x/y/z")));
+    chk("remove de ausente falha", !fs.remove(fs.join(base, "nada")));
+
+    chk("remove_all apaga a arvore", fs.remove_all(base) && !fs.exists(base));
+}

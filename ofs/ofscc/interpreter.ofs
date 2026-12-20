@@ -4518,10 +4518,20 @@ namespace interpreter {
         return false;
     }
 
+    // Tipo que nao atravessa a fronteira nativa: monolith com campo Array e
+    // Array desses (um global Array<T> leva os T para o C sem converter o campo)
+    vein hy_type_unsafe(t: obsidian) -> bool {
+        forge tl = ofs_str_len(t);
+        if (tl > 7 && ofs_str_char_at(t, 5) == 60 && ofs_str_eq(ofs_str_substr(t, 0, 5), "Array")) {
+            return hy_type_unsafe(ofs_str_substr(t, 6, tl - 7));
+        }
+        return mono_index(t) >= 0 && hy_object_has_array(t, []);
+    }
+
     vein cr_touches_unsafe_monolith(id: stone) -> bool {
         if (id < 0) { return false; }
         forge t: obsidian = ntype(id);
-        if (mono_index(t) >= 0 && hy_object_has_array(t, [])) { return true; }
+        if (hy_type_unsafe(t)) { return true; }
         if (cr_touches_unsafe_monolith(nc0(id)) || cr_touches_unsafe_monolith(nc1(id)) ||
             cr_touches_unsafe_monolith(nc2(id)) || cr_touches_unsafe_monolith(nc3(id))) { return true; }
         forge i = 0;
@@ -4548,7 +4558,7 @@ namespace interpreter {
             forge pt = "stone";
             if (nc0(pid) >= 0) { pt = type_node_str(nc0(pid)); }
             forge c = hy_type_class(pt);
-            if (mono_index(pt) >= 0 && hy_object_has_array(pt, [])) { return false; }
+            if (hy_type_unsafe(pt)) { return false; }
             if (c == TC_F64 || c == TC_F32) { mask = mask | (1 << j); }
             j++;
         }
@@ -5200,7 +5210,7 @@ namespace interpreter {
         forge i = 0;
         while (i < num_args) {
             forge pos = arg_base + i;
-            if (arg_kind(pos) == VAL_OBJECT && hy_object_has_array(arg_t(pos), [])) { return false; }
+            if (hy_type_unsafe(arg_t(pos))) { return false; }
             i++;
         }
         return true;
@@ -5309,6 +5319,7 @@ namespace interpreter {
                 ofs_array_push(seen, f);
                 if (!ast_line_is_runtime(node_line_of(f))) {
                     if (_cr_geodes && (cr_touches_vein(nc0(f)) || cr_touches_vein(nc1(f)) || cr_touches_vein(nc2(f)))) { return false; }
+                    if (cr_touches_unsafe_monolith(nc2(f))) { return false; }
                     if (cr_has_arena(nc2(f))) {
                         ar_resolve();
                         if (_ar_open_fn == 0) { return false; }
@@ -5417,6 +5428,7 @@ namespace interpreter {
         if (nk(fid) != NK_FN_DECL && nk(fid) != NK_CORE_DECL) { return false; }
         if (ast_line_is_runtime(node_line_of(fid))) { return false; }
         if (!osr_body_ok(loop)) { return false; }
+        if (cr_touches_unsafe_monolith(loop)) { return false; }
         if (!osr_reach_ok(loop)) { return false; }
         forge path: Array<stone> = [];
         if (!osr_path(nc2(fid), loop, path)) { return false; }

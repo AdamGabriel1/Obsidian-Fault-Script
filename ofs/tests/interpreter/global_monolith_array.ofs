@@ -1,0 +1,28 @@
+// Array global de monolith com campo Array: o laco e a funcao que le o
+// global nao podem ir ao nativo (o campo Array guarda handle do interpretador,
+// nao ponteiro do C). Antes: segfault no segundo `ofs run` (cache quente).
+monolith Box {
+    xs: Array<stone>
+    k: stone
+}
+
+forge boxes: Array<Box> = [];
+
+vein work(n: stone) -> stone {
+    forge b: Box = ofs_array_get(boxes, 0);
+    return ofs_array_len(b.xs) + b.k + n;
+}
+
+core main() {
+    forge b: Box;
+    b.k = 7;
+    b.xs = [1, 2, 3];
+    ofs_array_push(boxes, b);
+    forge i: stone = 0;
+    forge total: stone = 0;
+    while (i < 5000) {
+        total = total + work(i);
+        i++;
+    }
+    echo(total);
+}
