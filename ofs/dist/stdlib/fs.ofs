@@ -18,6 +18,12 @@ extern vein ofs_alloc(size: stone) -> *stone
 extern vein ofs_free(ptr: *stone) -> void
 extern vein getenv(name: obsidian) -> obsidian
 
+// Bytes com comprimento explicito (NUL nao corta). ptr: endereco do bloco; len: bytes.
+monolith Bytes {
+    ptr: stone
+    len: stone
+}
+
 namespace fs {
     // ponteiro + deslocamento (o `as` de ponteiro so vale dentro de fracture)
     vein _off(p: *stone, off: stone) -> *stone {
@@ -103,6 +109,104 @@ namespace fs {
         fwrite(src, 1, len, f);
         fclose(f);
         return true;
+    }
+
+    // ── bytes crus (binario, NUL nao corta; fs.read/fs.write continuam C-string) ──
+
+    // Bloco de n bytes zerados. n <= 0 vira bloco vazio (len 0).
+    vein bytes_new(n: stone) -> Bytes {
+        forge cap = n;
+        if (cap < 1) { cap = 1; }
+        forge b: Bytes;
+        fracture {
+            b.ptr = ofs_alloc(cap) as stone;
+            b.len = 0;
+            if (n > 0) { b.len = n; }
+            forge i: stone = 0;
+            while (i < cap) {
+                *(((b.ptr + i) as *u8)) = 0 as u8;
+                i++;
+            }
+        }
+        return b;
+    }
+
+    vein bytes_len(b: Bytes) -> stone { return b.len; }
+
+    // byte i (0..255); fora do intervalo devolve -1
+    vein bytes_get(b: Bytes, i: stone) -> stone {
+        if (i < 0 || i >= b.len) { return -1; }
+        fracture {
+            forge v: u8 = *(((b.ptr + i) as *u8));
+            return v as stone;
+        }
+        return -1;
+    }
+
+    // grava o byte v (0..255) na posicao i; fora do intervalo nao faz nada
+    vein bytes_set(b: Bytes, i: stone, v: stone) -> void {
+        if (i < 0 || i >= b.len) { return; }
+        fracture { *(((b.ptr + i) as *u8)) = v as u8; }
+    }
+
+    vein bytes_release(b: Bytes) -> void {
+        fracture { ofs_free(b.ptr as *stone); }
+    }
+
+    // Le o arquivo inteiro como bytes. len = -1 se nao abrir ou ler tudo (arquivo vazio: len 0).
+    vein read_bytes(path: obsidian) -> Bytes {
+        forge b: Bytes;
+        forge fd = xen_open(path, 0);
+        if (fd < 0) {
+            fracture { b.ptr = 0; }
+            b.len = -1;
+            return b;
+        }
+        forge sz = xen_seek(fd, 0, 2);
+        xen_seek(fd, 0, 0);
+        if (sz < 0) { sz = 0; }
+        forge buf: *stone = ofs_alloc(sz + 1);
+        forge got: stone = 0;
+        while (got < sz) {
+            forge r = xen_read(fd, _off(buf, got), sz - got);
+            if (r <= 0) {
+                break;
+            }
+            got = got + r;
+        }
+        xen_close(fd);
+        // leitura curta: nao devolver metade do arquivo como se fosse tudo
+        if (got < sz) {
+            ofs_free(buf);
+            fracture { b.ptr = 0; }
+            b.len = -1;
+            return b;
+        }
+        fracture { b.ptr = buf as stone; }
+        b.len = got;
+        return b;
+    }
+
+    // Grava os len bytes do bloco (substitui o arquivo). false se nao conseguir abrir ou gravar tudo.
+    vein write_bytes(path: obsidian, b: Bytes) -> bool {
+        forge fd = xen_open(path, 1);
+        if (fd < 0) {
+            return false;
+        }
+        forge src: *stone = null;
+        fracture { src = b.ptr as *stone; }
+        forge put: stone = 0;
+        forge ok = true;
+        while (put < b.len) {
+            forge w = xen_write(fd, _off(src, put), b.len - put);
+            if (w <= 0) {
+                ok = false;
+                break;
+            }
+            put = put + w;
+        }
+        xen_close(fd);
+        return ok;
     }
 
     // ── pastas (fs_sys: POSIX ou Windows) ────────────────────────────────
