@@ -22,7 +22,11 @@ PARITY_LAUNCHER="${OFS_BIN:-$ROOT/src/packaging/linux/ofs}"
 MAGMA="${MAGMA_O:-$ROOT/ofs/dist/magma.o}"
 OFSCC_SRC="padrão"; [ -n "${OFSCC_BIN:-}" ] && OFSCC_SRC="OFSCC_BIN"
 MAGMA_SRC="padrão"; [ -n "${MAGMA_O:-}" ] && MAGMA_SRC="MAGMA_O"
-TMO="${PARITY_TIMEOUT:-20}"
+TMO_BASE="${PARITY_TIMEOUT:-20}"
+# Programas pesados por natureza (o interpretador leva ~19 s em cubo.ofs, mais o build sob
+# carga): recebem 4x o limite. Sem isso, o caso vira "tempo" so por carga da maquina.
+TMO_LENTO=( ofs/examples/gpu/cubo.ofs )
+TMO="$TMO_BASE"
 # Erro esperado: estes programas devem FALHAR (rc != 0) nos dois modos.
 # Criterio: estar nesta lista (caminho relativo a raiz do repo). Se so um modo
 # falhar, e diferenca real (classe `difere`).
@@ -219,7 +223,8 @@ case_libpath() { # case_libpath <arquivo>: OFS_LIB_PATH que o caso precisa (vazi
   case "$1" in */ofs/tests/regress/attach_lib_path.ofs) echo "$ROOT/ofs/tests/regress/attach_libdir";; esac
 }
 run_one() { # run_one <arquivo>  -> linha em $RES
-  local f="$1" rel="${1#$ROOT/}" d tag nrc=- irc=- cls first="" reason
+  local f="$1" rel="${1#$ROOT/}" d tag nrc=- irc=- cls first="" reason TMO="$TMO_BASE"
+  for lento in "${TMO_LENTO[@]}"; do [ "$rel" = "$lento" ] && TMO=$((TMO_BASE * 4)); done
   d="$T/w"; rm -rf "$d"; mkdir -p "$d/n" "$d/i" "$d/b"; tag="$(tags "$f")"
   local libp; libp="$(case_libpath "$f")"
   if reason="$(skip_reason "$f")"; then
