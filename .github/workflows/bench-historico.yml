@@ -28,8 +28,8 @@ jobs:
       - name: Checkout do ofsbench
         uses: actions/checkout@v4
         with:
-          repository: AdamGabriel1/ofsbench
-          path: ofsbench
+          repository: AdamGabriel1/ofs-workbench
+          path: workbench
 
       - name: Checkout do historico
         uses: actions/checkout@v4
@@ -55,13 +55,13 @@ jobs:
         env:
           OFS_STDLIB: ${{ github.workspace }}/linguagem/ofs/stdlib
         run: |
-          node ofsbench/ofsbench.js medir --ofs "$GITHUB_WORKSPACE/linguagem/selfhost/ofs" --runs 5 --saida "$RUNNER_TEMP/resultados.json"
+          node workbench/ferramentas-node/ofsbench/ofsbench.js medir --ofs "$GITHUB_WORKSPACE/linguagem/selfhost/ofs" --runs 5 --saida "$RUNNER_TEMP/resultados.json"
 
       - name: Acrescentar ao historico.json e publicar no branch
         run: |
-          python3 ofsbench/historico.py --autoteste
+          python3 workbench/ferramentas-node/ofsbench/historico.py --autoteste
           data="$(git -C linguagem log -1 --format=%cI)"
-          python3 ofsbench/historico.py "$RUNNER_TEMP/resultados.json" hist/historico.json --commit "$(git -C linguagem rev-parse HEAD)" --data "$data"
+          python3 workbench/ferramentas-node/ofsbench/historico.py "$RUNNER_TEMP/resultados.json" hist/historico.json --commit "$(git -C linguagem rev-parse HEAD)" --data "$data"
           cd hist
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
