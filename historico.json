@@ -63,6 +63,27 @@
     "while_loop.ofs": 18.594
    },
    "total_ms": 223.276
+  },
+  {
+   "commit": "45a68b78ddec65e9c771981d96177e40f0369864",
+   "data": "2026-12-23T20:25:08-04:00",
+   "ofs": "ofs ci",
+   "runs": 5,
+   "programas": {
+    "collections.ofs": 37.787,
+    "factorial.ofs": 38.202,
+    "fizzbuzz.ofs": 38.271,
+    "hello.ofs": 37.867,
+    "math_ops.ofs": 38.125,
+    "recursion.ofs": 38.081,
+    "small_ints.ofs": 37.839,
+    "string_ops.ofs": 38.446,
+    "structs.ofs": 38.187,
+    "type_cast.ofs": 37.806,
+    "variables.ofs": 38.273,
+    "while_loop.ofs": 38.012
+   },
+   "total_ms": 456.896
   }
  ]
 }
